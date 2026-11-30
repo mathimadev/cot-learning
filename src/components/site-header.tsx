@@ -41,6 +41,12 @@ export async function SiteHeader() {
           >
             Mi aprendizaje
           </Link>
+          <Link
+            href="/diplomas"
+            className="hidden hover:text-[var(--ink)] transition-colors sm:inline"
+          >
+            Diplomas
+          </Link>
           {user ? (
             <span className="hidden text-[var(--ink)] md:inline">
               {user.name}

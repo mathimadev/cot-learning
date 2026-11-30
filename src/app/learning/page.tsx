@@ -76,6 +76,10 @@ async function LearningBody() {
         <Link href="/favorites" className="text-[var(--accent)] hover:underline">
           Favoritos ({favorites.length})
         </Link>
+        {" · "}
+        <Link href="/diplomas" className="text-[var(--accent)] hover:underline">
+          Diplomas
+        </Link>
       </p>
 
       {cards.length === 0 ? (
