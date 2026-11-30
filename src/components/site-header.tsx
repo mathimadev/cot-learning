@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getAppUser } from "@/lib/session";
+import { isStaffRole } from "@/lib/rbac";
 import { AuthControls } from "@/components/auth-controls";
 import { PendingListIntentRunner } from "@/components/pending-list-intent";
 
 export async function SiteHeader() {
   const user = await getAppUser();
+  const showAdmin = user ? isStaffRole(user.role) : false;
 
   return (
     <header className="border-b border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-md">
@@ -47,6 +49,14 @@ export async function SiteHeader() {
           >
             Diplomas
           </Link>
+          {showAdmin ? (
+            <Link
+              href="/admin"
+              className="hover:text-[var(--ink)] transition-colors"
+            >
+              Backoffice
+            </Link>
+          ) : null}
           {user ? (
             <span className="hidden text-[var(--ink)] md:inline">
               {user.name}
@@ -66,3 +76,4 @@ export async function SiteHeader() {
     </header>
   );
 }
+

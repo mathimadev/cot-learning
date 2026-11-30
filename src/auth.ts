@@ -49,8 +49,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user?.id) {
         token.sub = user.id;
+      }
+      // Refresh role/prefs from DB so admin role changes apply without re-login.
+      if (token.sub) {
         const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
+          where: { id: token.sub },
           select: { role: true, certificateName: true },
         });
         token.role = dbUser?.role ?? "STUDENT";
@@ -68,5 +71,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
+
   trustHost: true,
 });

@@ -6,6 +6,8 @@ import { signIn, signOut } from "@/auth";
 import { registerSchema, credentialsSchema } from "@/lib/auth-schemas";
 import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+import { resolveRegistrationRole } from "@/lib/seed-admin";
+
 
 export type AuthFormState = {
   ok: boolean;
@@ -41,15 +43,17 @@ export async function registerUser(
   }
 
   const passwordHash = await hashPassword(parsed.data.password);
+  const role = await resolveRegistrationRole(email);
   await prisma.user.create({
     data: {
       email,
       name: parsed.data.name,
       certificateName: parsed.data.name,
       passwordHash,
-      role: "STUDENT",
+      role,
     },
   });
+
 
   const redirectTo = safeNextPath(formData.get("next"));
 
