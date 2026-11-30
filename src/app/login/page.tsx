@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getAppUser } from "@/lib/mock-session";
-import { MockSessionControls } from "@/components/mock-session-controls";
-import { signInWithGoogle } from "./actions";
+import { getAppUser } from "@/lib/session";
+import { LoginForm, RegisterForm } from "@/components/auth-forms";
 
 export const metadata = {
   title: "Entrar",
@@ -12,9 +11,34 @@ export const metadata = {
 async function LoginBody() {
   await connection();
   const user = await getAppUser();
-  const googleReady =
-    Boolean(process.env.AUTH_GOOGLE_ID) &&
-    Boolean(process.env.AUTH_GOOGLE_SECRET);
+
+  if (user) {
+    return (
+      <>
+        <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">
+          Ya estás dentro
+        </h1>
+        <p className="mt-3 text-[var(--muted)]">
+          Sesión activa como{" "}
+          <strong className="font-semibold text-[var(--ink)]">{user.name}</strong>
+          . Id estable:{" "}
+          <code className="text-sm text-[var(--ink)]">{user.id}</code>
+        </p>
+        <Link
+          href="/learning"
+          className="mt-8 inline-flex rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          Ir a Mi aprendizaje →
+        </Link>
+        <Link
+          href="/catalog"
+          className="mt-6 block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          ← Volver al catálogo
+        </Link>
+      </>
+    );
+  }
 
   return (
     <>
@@ -22,51 +46,31 @@ async function LoginBody() {
         Entrar
       </h1>
       <p className="mt-3 text-[var(--muted)]">
-        Sin credenciales de Google por ahora. Usa la{" "}
-        <strong className="font-semibold text-[var(--ink)]">sesión demo</strong>{" "}
-        para Continuar y guardar progreso.
+        Regístrate con correo y contraseña. Se crea un usuario con id durable
+        (sin Google OAuth).
       </p>
 
-      <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
-        <p className="font-medium text-[var(--ink)]">
-          {user ? `Activa: ${user.name}` : "Sesión demo (sin OAuth)"}
-        </p>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Cookie httpOnly <code className="text-[var(--ink)]">cot_mock_session</code>.
-          No sustituye Auth.js en producción.
-        </p>
-        <div className="mt-4 text-sm">
-          <MockSessionControls active={Boolean(user)} />
+      <section className="mt-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
+          Crear cuenta
+        </h2>
+        <div className="mt-3">
+          <RegisterForm />
         </div>
-        {user ? (
-          <Link
-            href="/learning"
-            className="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
-          >
-            Ir a Mi aprendizaje →
-          </Link>
-        ) : null}
-      </div>
+      </section>
 
-      {googleReady ? (
-        <form action={signInWithGoogle} className="mt-8">
-          <button
-            type="submit"
-            className="w-full rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white"
-          >
-            Continuar con Google
-          </button>
-        </form>
-      ) : (
-        <p className="mt-6 text-xs text-[var(--muted)]">
-          Google OAuth pendiente: configura AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET
-          cuando las tengas.
-        </p>
-      )}
+      <section className="mt-10 border-t border-[var(--border)] pt-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">
+          Ya tengo cuenta
+        </h2>
+        <div className="mt-3">
+          <LoginForm />
+        </div>
+      </section>
 
       <Link
         href="/catalog"
-        className="mt-6 inline-block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        className="mt-8 inline-block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
       >
         ← Volver al catálogo
       </Link>

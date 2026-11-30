@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/auth";
 import {
   getProgress,
   listProgressForUser,
   upsertProgress,
 } from "@/lib/progress-store";
-import { MOCK_USER, mockSessionActiveFromCookieHeader } from "@/lib/mock-session";
 
 const bodySchema = z.object({
   lessonId: z.string().min(1),
@@ -15,16 +15,15 @@ const bodySchema = z.object({
   completed: z.boolean().optional(),
 });
 
-function resolveUserId(req: NextRequest): string {
-  if (mockSessionActiveFromCookieHeader(req.headers.get("cookie"))) {
-    return MOCK_USER.id;
-  }
+async function resolveUserId(): Promise<string> {
+  const session = await auth();
+  if (session?.user?.id) return session.user.id;
   // Anonymous demo bucket — still persists in-memory for the process lifetime.
   return "usr_anon";
 }
 
 export async function GET(req: NextRequest) {
-  const userId = resolveUserId(req);
+  const userId = await resolveUserId();
   const lessonId = req.nextUrl.searchParams.get("lessonId");
   if (lessonId) {
     return NextResponse.json({
@@ -39,7 +38,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const userId = resolveUserId(req);
+  const userId = await resolveUserId();
   let json: unknown;
   try {
     json = await req.json();

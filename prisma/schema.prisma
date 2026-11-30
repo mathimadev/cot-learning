@@ -1,12 +1,16 @@
 // COT Learning — domain sketch (MVP without payments)
 // Payments / live streaming deferred. Subscription is a stub for future E2.
+//
+// Demo DB: SQLite (file:./dev.db) so local/CI work without Postgres.
+// Production target remains PostgreSQL — switch provider + DATABASE_URL and
+// re-run migrate when a Postgres instance is available (see README).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -59,10 +63,11 @@ enum SubscriptionStatus {
 
 model User {
   id               String    @id @default(cuid())
-  googleSub        String?   @unique @map("google_sub")
   name             String?
   email            String    @unique
   emailVerified    DateTime? @map("email_verified")
+  /// bcrypt hash for email/password credentials (Google OAuth omitted).
+  passwordHash     String?   @map("password_hash")
   image            String?
   /// Editable name printed on diplomas (AUTH-05).
   certificateName  String?   @map("certificate_name")
@@ -90,12 +95,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String  @map("provider_account_id")
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -127,7 +132,7 @@ model Course {
   id           String       @id @default(cuid())
   title        String
   slug         String       @unique
-  description  String?      @db.Text
+  description  String?
   status       CourseStatus @default(DRAFT)
   level        CourseLevel  @default(BEGINNER)
   category     String?
@@ -206,16 +211,16 @@ model Enrollment {
 }
 
 model LessonProgress {
-  id          String   @id @default(cuid())
-  userId      String   @map("user_id")
-  lessonId    String   @map("lesson_id")
-  progress    Float    @default(0)
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  lessonId     String   @map("lesson_id")
+  progress     Float    @default(0)
   /// Resume position (seconds, page, scene id as JSON-compatible number/string stored as float when numeric).
-  position    Float?
-  completed   Boolean  @default(false)
-  timeSpentSec Int     @default(0) @map("time_spent_sec")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-  createdAt   DateTime @default(now()) @map("created_at")
+  position     Float?
+  completed    Boolean  @default(false)
+  timeSpentSec Int      @default(0) @map("time_spent_sec")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  createdAt    DateTime @default(now()) @map("created_at")
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
@@ -269,15 +274,15 @@ model Certificate {
 
 /// Stub only — provider ids / webhooks come with Epic E2 (payments last).
 model Subscription {
-  id                   String             @id @default(cuid())
-  userId               String             @unique @map("user_id")
-  status               SubscriptionStatus @default(NONE)
-  provider             String?
-  providerSubId        String?            @unique @map("provider_sub_id")
-  currentPeriodEnd     DateTime?          @map("current_period_end")
-  cancelAtPeriodEnd    Boolean            @default(false) @map("cancel_at_period_end")
-  createdAt            DateTime           @default(now()) @map("created_at")
-  updatedAt            DateTime           @updatedAt @map("updated_at")
+  id                String             @id @default(cuid())
+  userId            String             @unique @map("user_id")
+  status            SubscriptionStatus @default(NONE)
+  provider          String?
+  providerSubId     String?            @unique @map("provider_sub_id")
+  currentPeriodEnd  DateTime?          @map("current_period_end")
+  cancelAtPeriodEnd Boolean            @default(false) @map("cancel_at_period_end")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

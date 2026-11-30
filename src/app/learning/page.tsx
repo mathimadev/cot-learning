@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { DEMO_COURSES, flattenLessons } from "@/lib/demo-data";
-import { getAppUser } from "@/lib/mock-session";
+import { getAppUser } from "@/lib/session";
 import { listProgressForUser } from "@/lib/progress-store";
 
 export const metadata = {
@@ -19,13 +19,13 @@ async function LearningBody() {
           Mi aprendizaje
         </h1>
         <p className="mt-3 text-[var(--muted)]">
-          Activa una sesión demo para ver cursos en progreso (sin Google OAuth).
+          Inicia sesión o crea una cuenta para ver tu progreso.
         </p>
         <Link
           href="/login"
           className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
         >
-          Sesión demo
+          Entrar / registrarse
         </Link>
       </div>
     );
