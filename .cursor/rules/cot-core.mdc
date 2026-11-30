@@ -1,0 +1,26 @@
+---
+description: COT Learning product context, stack defaults, and hard constraints for all agents
+alwaysApply: true
+---
+# COT Learning — Core
+
+Digital school / e-learning (MX/LATAM). Students, instructors, admins.
+
+## Stack (locked for MVP)
+- Next.js App Router + React + TypeScript + Tailwind
+- PostgreSQL + Prisma
+- Auth.js (NextAuth) with Google only
+- API via App Router route handlers / Server Actions (no NestJS unless explicitly approved)
+- Video: abstract provider interface; Mux/Cloudflare later — do not hardcode a vendor in domain code
+
+## Hard constraints
+- **No payments / subscriptions** in this phase (PRD §3.2 / Epic E2 deferred)
+- Stub entitlement: authenticated users get access, or `DEV_FULL_ACCESS=true`
+- Roles are app-managed RBAC (`STUDENT` | `INSTRUCTOR` | `ADMIN`), not Google groups
+- Prefer Spanish UX copy for learner-facing UI; English OK for code/docs unless asked
+- Keep living docs updated in Project store `docs/development-log.md` when implementing features
+
+## Agent habits
+- Prefer small, reviewable diffs; match existing patterns once the repo exists
+- Never invent Stripe/Mercado Pago flows unless the user reopens payments
+- When uncertain about domain rules, check Project store `internal/prd-cot-learning.md` and `docs/`

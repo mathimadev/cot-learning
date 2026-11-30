@@ -1,0 +1,37 @@
+---
+description: Next.js App Router, RSC, routing, and data-fetching conventions
+globs: app/**/*.{ts,tsx}, src/app/**/*.{ts,tsx}
+alwaysApply: false
+---
+# Next.js App Router
+
+Inspired by lean patterns from awesome-cursorrules (App Router + Next/TS/Tailwind guides).
+
+## Defaults
+- Server Components by default; add `'use client'` only for interactivity, browser APIs, or local state
+- Colocate route UI under `app/`; shared UI in `components/`; shared logic in `lib/`
+- Use `loading.tsx` / `error.tsx` / `not-found.tsx` where UX needs them
+- Prefer Server Actions or route handlers for mutations; validate inputs with Zod
+- Fetch data in Server Components; avoid client waterfalls for initial page data
+- Use `next/image` for images; set meaningful `metadata` / `generateMetadata` on public pages
+
+## Structure hints
+```
+app/
+  (marketing)/
+  (learner)/
+  (instructor)/
+  (admin)/
+  api/
+components/
+lib/
+  auth/
+  db/
+  learning/
+prisma/
+```
+
+## Avoid
+- Fetching in Client Components when a Server Component can do it
+- Giant `'use client'` pages — push interactivity to leaf components
+- Blocking the whole tree on optional client-only widgets (use `dynamic` / Suspense)
