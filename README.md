@@ -31,6 +31,27 @@ Open `/login` to register. Registration creates a durable `User.id` (cuid) and s
 
 Wishlist / favorites (Epic E4): toggle from catalog or course detail (`POST/DELETE /api/me/wishlist|favorites/{courseId}`). Lists at `/wishlist` and `/favorites`. Demo course rows are upserted into SQLite so Prisma FKs resolve.
 
+### Demo admin / backoffice (Epic E8)
+
+Role-gated `/admin` for `INSTRUCTOR` and `ADMIN` (Spanish UI). Instructors CRUD their own courses → modules → lessons. Admins also list users, set roles, and publish/unpublish any course.
+
+Promote an admin (pick one):
+
+1. **Env email on register / seed**
+   ```bash
+   # in .env
+   SEED_ADMIN_EMAIL=admin@cot.local
+   SEED_ADMIN_PASSWORD=Admin123!
+
+   # create or promote that user
+   npm run db:seed
+   # or register at /login with SEED_ADMIN_EMAIL — role becomes ADMIN
+   ```
+2. **First user flag** — set `FIRST_USER_IS_ADMIN=true` before the first registration.
+3. **From backoffice** — an existing ADMIN can set another user’s role on `/admin/users`.
+
+Then sign in and open `/admin`.
+
 ### SQLite vs Postgres
 
 | Env | Provider | `DATABASE_URL` |
@@ -52,6 +73,7 @@ To switch to Postgres later: change `provider` in `prisma/schema.prisma`, set `D
 | `npm run db:generate` | Prisma client |
 | `npm run db:migrate` | Dev migrations |
 | `npm run db:push` | Push schema without migration (prototype) |
+| `npm run db:seed` | Promote/create demo ADMIN (`SEED_ADMIN_EMAIL`) |
 
 ## Out of scope (this phase)
 
