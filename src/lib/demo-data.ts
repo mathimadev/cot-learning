@@ -1,7 +1,10 @@
 /**
  * Rich in-memory catalog for demos without Postgres.
  * Video URLs use public sample assets (replace with Mux/etc. later).
+ * Interactive wine courses live in wine-courses.ts and are prepended here.
  */
+
+import { WINE_COURSES } from "@/lib/wine-courses";
 
 export type DemoLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 
@@ -10,9 +13,9 @@ export type DemoLesson = {
   slug: string;
   title: string;
   order: number;
-  contentType: "VIDEO";
+  contentType: "VIDEO" | "INTERACTIVE";
   durationSec: number;
-  /** Public sample MP4 for HTML5 player stub */
+  /** Public sample MP4 for HTML5 player stub (empty for INTERACTIVE) */
   videoUrl: string;
   isPreview: boolean;
   summary: string;
@@ -80,7 +83,7 @@ function lesson(
   };
 }
 
-export const DEMO_COURSES: DemoCourse[] = [
+const LEGACY_DEMO_COURSES: DemoCourse[] = [
   {
     id: "crs_demo_1",
     title: "Fundamentos de aprendizaje digital",
@@ -356,6 +359,12 @@ export const DEMO_COURSES: DemoCourse[] = [
       },
     ],
   },
+];
+
+/** Wine interactive courses first, then platform demos. */
+export const DEMO_COURSES: DemoCourse[] = [
+  ...WINE_COURSES,
+  ...LEGACY_DEMO_COURSES,
 ];
 
 export const DEMO_CATEGORIES = [

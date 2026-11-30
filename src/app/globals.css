@@ -27,3 +27,577 @@ body {
   color: var(--foreground);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* —— Interactive wine lesson shell —— */
+.wine-shell {
+  --w-ink: #e9e6df;
+  --w-muted: #a8a297;
+  --w-sky-top: #1a222c;
+  --w-sky-bot: #0e1318;
+  --w-land: #2a3540;
+  --w-peak: #4a5d52;
+  --w-accent: #9e2b3e;
+  --w-sun: #c9a227;
+  --w-sea: #1c4f5a;
+  min-height: calc(100vh - 8rem);
+  background:
+    radial-gradient(ellipse 70% 45% at 85% -5%, color-mix(in oklab, var(--w-accent) 28%, transparent), transparent),
+    radial-gradient(ellipse 50% 40% at 0% 30%, color-mix(in oklab, var(--w-peak) 35%, transparent), transparent),
+    linear-gradient(165deg, var(--w-sky-top), var(--w-sky-bot));
+  color: var(--w-ink);
+  padding: 1.5rem 0 3rem;
+}
+
+.wine-shell.theme-andalucia {
+  --w-ink: #f3eee4;
+  --w-muted: #b5a994;
+  --w-sky-top: #241c16;
+  --w-sky-bot: #120e0b;
+  --w-land: #3a2e22;
+  --w-peak: #5c4a38;
+  --w-accent: #c4a035;
+  --w-sun: #e0b84a;
+  --w-sea: #1a6b6b;
+}
+
+.wine-shell-inner {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.wine-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--w-muted);
+  margin-bottom: 1.25rem;
+}
+
+.wine-crumb a {
+  color: var(--w-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.wine-crumb a:hover {
+  border-bottom-color: var(--w-accent);
+  color: var(--w-accent);
+}
+
+.wine-hero {
+  margin-bottom: 1.75rem;
+}
+
+.wine-hero-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--w-accent);
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.wine-hero h1 {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.wine-hero-sum {
+  margin: 0.75rem 0 0;
+  color: var(--w-muted);
+  font-size: 1.05rem;
+  max-width: 40rem;
+  line-height: 1.5;
+}
+
+.wine-progress {
+  margin-bottom: 1.5rem;
+}
+
+.wine-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--w-muted);
+  margin-bottom: 0.4rem;
+}
+
+.wine-progress-track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--w-land) 80%, white 10%);
+  overflow: hidden;
+}
+
+.wine-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--w-accent), var(--w-sun));
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wine-section {
+  display: grid;
+  gap: 1.25rem;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wine-section.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 768px) {
+  .wine-section {
+    grid-template-columns: 1.05fr 1.2fr;
+    align-items: start;
+  }
+}
+
+.wine-section-visual {
+  border-radius: 0.85rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--w-muted) 25%, transparent);
+  background: color-mix(in oklab, var(--w-land) 40%, transparent);
+}
+
+.wine-illust {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.wine-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.wine-section-head h2 {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.45rem;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.wine-narration-preview {
+  color: var(--w-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 1rem;
+}
+
+.wine-audio-btn {
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--w-accent) 55%, transparent);
+  background: color-mix(in oklab, var(--w-accent) 18%, transparent);
+  color: var(--w-ink);
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.wine-audio-btn:hover {
+  background: color-mix(in oklab, var(--w-accent) 32%, transparent);
+  transform: translateY(-1px);
+}
+
+.wine-audio-btn[aria-pressed="true"] {
+  background: var(--w-accent);
+  color: #fff;
+}
+
+.wine-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.wine-block {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: wine-block-in 0.45s ease forwards;
+}
+
+@keyframes wine-block-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wine-prose {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--w-ink);
+}
+
+.wine-bullets {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--w-ink);
+}
+
+.wine-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.65rem;
+}
+
+.wine-stat {
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--w-land) 55%, transparent);
+  border: 1px solid color-mix(in oklab, var(--w-muted) 20%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wine-stat:hover {
+  border-color: var(--w-accent);
+  transform: translateY(-2px);
+}
+
+.wine-stat-value {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.wine-stat-label {
+  font-size: 0.75rem;
+  color: var(--w-muted);
+}
+
+.wine-var-heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--w-muted);
+  font-weight: 600;
+}
+
+.wine-var-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wine-var-list span {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.3rem;
+  background: color-mix(in oklab, var(--w-sea) 35%, var(--w-land));
+  border: 1px solid color-mix(in oklab, var(--w-sea) 40%, transparent);
+}
+
+.wine-var-red span {
+  background: color-mix(in oklab, var(--w-accent) 28%, var(--w-land));
+  border-color: color-mix(in oklab, var(--w-accent) 45%, transparent);
+}
+
+.wine-styles {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.wine-style-row {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-left: 3px solid var(--w-accent);
+  background: color-mix(in oklab, var(--w-land) 40%, transparent);
+}
+
+.wine-style-row strong {
+  font-size: 0.95rem;
+}
+
+.wine-style-row span {
+  font-size: 0.85rem;
+  color: var(--w-muted);
+}
+
+.wine-callout {
+  padding: 0.9rem 1rem;
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--w-sun) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--w-sun) 35%, transparent);
+}
+
+.wine-callout-ok {
+  background: color-mix(in oklab, var(--w-peak) 35%, transparent);
+  border-color: color-mix(in oklab, var(--w-peak) 55%, transparent);
+}
+
+.wine-callout-title {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  color: var(--w-sun);
+}
+
+.wine-callout p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.wine-callout a {
+  color: var(--w-accent);
+}
+
+.wine-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
+}
+
+.wine-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.wine-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.wine-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wine-btn.primary {
+  background: var(--w-accent);
+  color: #fff;
+}
+
+.wine-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.wine-btn.ghost {
+  background: transparent;
+  border-color: color-mix(in oklab, var(--w-muted) 40%, transparent);
+  color: var(--w-ink);
+}
+
+.wine-section-dots {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  justify-content: center;
+}
+
+.wine-section-dots button {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  border: none;
+  background: color-mix(in oklab, var(--w-muted) 45%, transparent);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.2s ease;
+}
+
+.wine-section-dots button.is-active {
+  width: 1.4rem;
+  background: var(--w-accent);
+}
+
+.wine-diploma-note {
+  margin-top: 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--w-accent) 40%, transparent);
+  background: color-mix(in oklab, var(--w-accent) 15%, transparent);
+  font-size: 0.9rem;
+}
+
+.wine-diploma-note a {
+  color: var(--w-sun);
+  font-weight: 600;
+}
+
+/* Motion accents on SVGs */
+.wine-sun {
+  transform-origin: center;
+  animation: wine-glow 4s ease-in-out infinite;
+}
+
+.wine-pulse {
+  animation: wine-glow 2.8s ease-in-out infinite;
+}
+
+.wine-grape,
+.wine-barrel,
+.wine-step,
+.wine-vine,
+.wine-peak {
+  transform-origin: center;
+  animation: wine-soft-pop 0.6s ease both;
+}
+
+.wine-wave {
+  animation: wine-tide 5s ease-in-out infinite;
+}
+
+@keyframes wine-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes wine-soft-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wine-tide {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Exam */
+.wine-exam-form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.wine-q {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in oklab, var(--w-muted) 25%, transparent);
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, var(--w-land) 35%, transparent);
+}
+
+.wine-q legend {
+  padding: 0 0.35rem;
+  font-weight: 650;
+  font-size: 0.98rem;
+}
+
+.wine-choices {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.wine-choice {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.wine-choice:hover {
+  background: color-mix(in oklab, var(--w-accent) 12%, transparent);
+}
+
+.wine-choice input {
+  margin-top: 0.2rem;
+  accent-color: var(--w-accent);
+}
+
+.wine-exam-result {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--w-muted) 30%, transparent);
+}
+
+.wine-exam-result.is-pass {
+  border-color: color-mix(in oklab, var(--w-peak) 60%, transparent);
+  background: color-mix(in oklab, var(--w-peak) 25%, transparent);
+}
+
+.wine-exam-result.is-fail {
+  border-color: color-mix(in oklab, var(--w-accent) 50%, transparent);
+  background: color-mix(in oklab, var(--w-accent) 12%, transparent);
+}
+
+.wine-exam-score {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 2.5rem;
+  margin: 0 0 0.35rem;
+}
+
+.wine-exam-error {
+  color: #ff8d9a;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wine-section,
+  .wine-block,
+  .wine-sun,
+  .wine-pulse,
+  .wine-grape,
+  .wine-barrel,
+  .wine-step,
+  .wine-vine,
+  .wine-peak,
+  .wine-wave,
+  .wine-progress-fill,
+  .wine-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .wine-section {
+    opacity: 1;
+    transform: none;
+  }
+
+  .wine-block {
+    opacity: 1;
+    transform: none;
+  }
+}
