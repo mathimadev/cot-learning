@@ -2,34 +2,44 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getCourseBySlug } from "@/lib/catalog";
+import { getDemoCourseDetail, flattenLessons } from "@/lib/catalog";
 import { canAccessCatalog } from "@/lib/entitlement";
-import { auth } from "@/auth";
+import { getAppUser } from "@/lib/mock-session";
+import { listProgressForUser } from "@/lib/progress-store";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-/** Detail depends on auth + optional DB — allow blocking for foundation. */
 export const instant = false;
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const course = await getCourseBySlug(slug);
+  const course = getDemoCourseDetail(slug);
   return { title: course?.title ?? "Curso" };
 }
 
 async function CourseDetailBody({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const course = await getCourseBySlug(slug);
+  const course = getDemoCourseDetail(slug);
   if (!course) notFound();
 
-  const session = await auth().catch(() => null);
-  const user = session?.user
-    ? { id: session.user.id, role: session.user.role }
-    : null;
-  const unlocked = canAccessCatalog(user);
+  const user = await getAppUser();
+  const entitlementUser = user ? { id: user.id, role: user.role } : null;
+  const unlocked = canAccessCatalog(entitlementUser);
+  const lessons = flattenLessons(course);
+  const progressRows = user ? listProgressForUser(user.id) : [];
+  const completed = new Set(
+    progressRows.filter((r) => r.completed).map((r) => r.lessonId),
+  );
+  const inProgress = progressRows
+    .filter((r) => r.courseId === course.id && !r.completed && r.progress > 0)
+    .sort((a, b) => b.progress - a.progress)[0];
+  const continueLesson =
+    lessons.find((l) => l.id === inProgress?.lessonId) ??
+    lessons.find((l) => !completed.has(l.id)) ??
+    lessons[0];
 
   return (
     <>
@@ -40,7 +50,7 @@ async function CourseDetailBody({ params }: Props) {
         ← Catálogo
       </Link>
       <p className="mt-6 text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
-        {course.category} · {course.level.toLowerCase()}
+        {course.category} · {course.level.toLowerCase()} · {course.instructor}
       </p>
       <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)]">
         {course.title}
@@ -49,35 +59,92 @@ async function CourseDetailBody({ params }: Props) {
         {course.description}
       </p>
       <p className="mt-4 text-sm text-[var(--muted)]">
-        Duración estimada: {course.durationMin} minutos
+        {course.durationMin} min · {lessons.length} lecciones
       </p>
 
-      <div className="mt-10 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
-        {unlocked ? (
-          <>
-            <p className="font-medium text-[var(--ink)]">Acceso concedido (stub)</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              El reproductor y el tracking llegan en la siguiente fase. Los pagos
-              (Stripe / Mercado Pago) quedan al final.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="font-medium text-[var(--ink)]">Contenido bloqueado</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Inicia sesión con Google para desbloquear el catálogo, o usa{" "}
-              <code className="text-[var(--ink)]">DEV_FULL_ACCESS=true</code> en
-              desarrollo.
-            </p>
-            <Link
-              href="/login"
-              className="mt-4 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
-            >
-              Entrar
-            </Link>
-          </>
-        )}
-      </div>
+      {unlocked && continueLesson ? (
+        <div className="mt-8">
+          <Link
+            href={`/learn/${course.slug}/${continueLesson.slug}`}
+            className="inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Continuar · {continueLesson.title}
+          </Link>
+        </div>
+      ) : null}
+
+      {!unlocked ? (
+        <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
+          <p className="font-medium text-[var(--ink)]">Contenido bloqueado</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Activa una sesión demo o{" "}
+            <code className="text-[var(--ink)]">DEV_FULL_ACCESS=true</code>.
+          </p>
+          <Link
+            href="/login"
+            className="mt-4 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          >
+            Sesión demo
+          </Link>
+        </div>
+      ) : null}
+
+      <section className="mt-12">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+          Temario
+        </h2>
+        <ol className="mt-6 space-y-8">
+          {course.modules
+            .slice()
+            .sort((a, b) => a.order - b.order)
+            .map((mod) => (
+              <li key={mod.id}>
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  Módulo {mod.order}. {mod.title}
+                </h3>
+                <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                  {mod.lessons
+                    .slice()
+                    .sort((a, b) => a.order - b.order)
+                    .map((les) => {
+                      const done = completed.has(les.id);
+                      const href = `/learn/${course.slug}/${les.slug}`;
+                      const canOpen = unlocked || les.isPreview;
+                      return (
+                        <li
+                          key={les.id}
+                          className="flex flex-wrap items-baseline justify-between gap-2 py-3"
+                        >
+                          <div>
+                            {canOpen ? (
+                              <Link
+                                href={href}
+                                className="font-medium text-[var(--ink)] hover:underline"
+                              >
+                                {les.title}
+                              </Link>
+                            ) : (
+                              <span className="font-medium text-[var(--muted)]">
+                                {les.title}
+                              </span>
+                            )}
+                            <p className="text-sm text-[var(--muted)]">
+                              {les.summary}
+                            </p>
+                          </div>
+                          <p className="text-xs text-[var(--muted)]">
+                            {Math.round(les.durationSec / 60)} min
+                            {les.isPreview ? " · vista previa" : ""}
+                            {done ? " · hecha" : ""}
+                          </p>
+                        </li>
+                      );
+                    })}
+                </ul>
+              </li>
+            ))}
+        </ol>
+      </section>
     </>
   );
 }

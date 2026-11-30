@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getAppUser } from "@/lib/mock-session";
+import { MockSessionControls } from "@/components/mock-session-controls";
 import { signInWithGoogle } from "./actions";
 
 export const metadata = {
@@ -9,6 +11,7 @@ export const metadata = {
 
 async function LoginBody() {
   await connection();
+  const user = await getAppUser();
   const googleReady =
     Boolean(process.env.AUTH_GOOGLE_ID) &&
     Boolean(process.env.AUTH_GOOGLE_SECRET);
@@ -19,10 +22,31 @@ async function LoginBody() {
         Entrar
       </h1>
       <p className="mt-3 text-[var(--muted)]">
-        Autenticación con Google (Auth.js). Configura{" "}
-        <code className="text-sm text-[var(--ink)]">AUTH_GOOGLE_ID</code> y{" "}
-        <code className="text-sm text-[var(--ink)]">AUTH_GOOGLE_SECRET</code>.
+        Sin credenciales de Google por ahora. Usa la{" "}
+        <strong className="font-semibold text-[var(--ink)]">sesión demo</strong>{" "}
+        para Continuar y guardar progreso.
       </p>
+
+      <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p className="font-medium text-[var(--ink)]">
+          {user ? `Activa: ${user.name}` : "Sesión demo (sin OAuth)"}
+        </p>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Cookie httpOnly <code className="text-[var(--ink)]">cot_mock_session</code>.
+          No sustituye Auth.js en producción.
+        </p>
+        <div className="mt-4 text-sm">
+          <MockSessionControls active={Boolean(user)} />
+        </div>
+        {user ? (
+          <Link
+            href="/learning"
+            className="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
+          >
+            Ir a Mi aprendizaje →
+          </Link>
+        ) : null}
+      </div>
 
       {googleReady ? (
         <form action={signInWithGoogle} className="mt-8">
@@ -34,17 +58,15 @@ async function LoginBody() {
           </button>
         </form>
       ) : (
-        <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
-          Credenciales de Google aún no configuradas. Copia{" "}
-          <code className="text-[var(--ink)]">.env.example</code> a{" "}
-          <code className="text-[var(--ink)]">.env</code> y completa los
-          placeholders.
-        </div>
+        <p className="mt-6 text-xs text-[var(--muted)]">
+          Google OAuth pendiente: configura AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET
+          cuando las tengas.
+        </p>
       )}
 
       <Link
         href="/catalog"
-        className="mt-6 text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+        className="mt-6 inline-block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
       >
         ← Volver al catálogo
       </Link>
