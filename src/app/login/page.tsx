@@ -8,9 +8,22 @@ export const metadata = {
   title: "Entrar",
 };
 
-async function LoginBody() {
+type Props = {
+  searchParams: Promise<{ next?: string }>;
+};
+
+function safeNextPath(raw: string | undefined): string {
+  if (!raw) return "/learning";
+  const next = raw.trim();
+  if (!next.startsWith("/") || next.startsWith("//")) return "/learning";
+  return next;
+}
+
+async function LoginBody({ searchParams }: Props) {
   await connection();
   const user = await getAppUser();
+  const params = await searchParams;
+  const nextPath = safeNextPath(params.next);
 
   if (user) {
     return (
@@ -25,10 +38,10 @@ async function LoginBody() {
           <code className="text-sm text-[var(--ink)]">{user.id}</code>
         </p>
         <Link
-          href="/learning"
+          href={nextPath}
           className="mt-8 inline-flex rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white"
         >
-          Ir a Mi aprendizaje →
+          Continuar →
         </Link>
         <Link
           href="/catalog"
@@ -55,7 +68,7 @@ async function LoginBody() {
           Crear cuenta
         </h2>
         <div className="mt-3">
-          <RegisterForm />
+          <RegisterForm nextPath={nextPath} />
         </div>
       </section>
 
@@ -64,7 +77,7 @@ async function LoginBody() {
           Ya tengo cuenta
         </h2>
         <div className="mt-3">
-          <LoginForm />
+          <LoginForm nextPath={nextPath} />
         </div>
       </section>
 
@@ -78,11 +91,11 @@ async function LoginBody() {
   );
 }
 
-export default function LoginPage() {
+export default function LoginPage(props: Props) {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center px-4 py-16 sm:px-6">
       <Suspense fallback={<p className="text-[var(--muted)]">Cargando…</p>}>
-        <LoginBody />
+        <LoginBody searchParams={props.searchParams} />
       </Suspense>
     </div>
   );

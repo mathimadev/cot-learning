@@ -17,11 +17,16 @@ const labelClass = "block text-sm font-medium text-[var(--ink)]";
 const buttonClass =
   "mt-4 w-full rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60";
 
-export function RegisterForm() {
+type AuthFormProps = {
+  nextPath?: string;
+};
+
+export function RegisterForm({ nextPath = "/learning" }: AuthFormProps) {
   const [state, action, pending] = useActionState(registerUser, initial);
 
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="next" value={nextPath} />
       <div>
         <label htmlFor="reg-name" className={labelClass}>
           Nombre
@@ -77,11 +82,12 @@ export function RegisterForm() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ nextPath = "/learning" }: AuthFormProps) {
   const [state, action, pending] = useActionState(loginUser, initial);
 
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="next" value={nextPath} />
       <div>
         <label htmlFor="login-email" className={labelClass}>
           Correo

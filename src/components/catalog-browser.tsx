@@ -4,13 +4,23 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CatalogCourse } from "@/lib/catalog";
 import { DEMO_CATEGORIES, DEMO_LEVELS } from "@/lib/demo-data";
+import { CourseListActions } from "@/components/course-list-actions";
+
+type Membership = { inWishlist: boolean; inFavorites: boolean };
 
 type Props = {
   courses: CatalogCourse[];
   unlocked: boolean;
+  signedIn: boolean;
+  membership: Record<string, Membership>;
 };
 
-export function CatalogBrowser({ courses, unlocked }: Props) {
+export function CatalogBrowser({
+  courses,
+  unlocked,
+  signedIn,
+  membership,
+}: Props) {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const [level, setLevel] = useState("");
@@ -76,29 +86,45 @@ export function CatalogBrowser({ courses, unlocked }: Props) {
       </p>
 
       <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((course) => (
-          <li key={course.id} className="border-t border-[var(--border)] pt-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
-              {course.category} · {course.level.toLowerCase()}
-            </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
-              <Link
-                href={`/catalog/${course.slug}`}
-                className="hover:underline"
-              >
-                {course.title}
-              </Link>
-            </h2>
-            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">
-              {course.description}
-            </p>
-            <p className="mt-4 text-xs text-[var(--muted)]">
-              {course.durationMin} min
-              {course.lessonCount != null ? ` · ${course.lessonCount} lecciones` : ""}
-              {!unlocked ? " · requiere acceso" : ""}
-            </p>
-          </li>
-        ))}
+        {filtered.map((course) => {
+          const flags = membership[course.id] ?? {
+            inWishlist: false,
+            inFavorites: false,
+          };
+          return (
+            <li key={course.id} className="border-t border-[var(--border)] pt-5">
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
+                {course.category} · {course.level.toLowerCase()}
+              </p>
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+                <Link
+                  href={`/catalog/${course.slug}`}
+                  className="hover:underline"
+                >
+                  {course.title}
+                </Link>
+              </h2>
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">
+                {course.description}
+              </p>
+              <p className="mt-4 text-xs text-[var(--muted)]">
+                {course.durationMin} min
+                {course.lessonCount != null
+                  ? ` · ${course.lessonCount} lecciones`
+                  : ""}
+                {!unlocked ? " · requiere acceso" : ""}
+              </p>
+              <CourseListActions
+                courseId={course.id}
+                signedIn={signedIn}
+                initialInWishlist={flags.inWishlist}
+                initialInFavorites={flags.inFavorites}
+                returnTo={`/catalog/${course.slug}`}
+                compact
+              />
+            </li>
+          );
+        })}
       </ul>
 
       {filtered.length === 0 && (

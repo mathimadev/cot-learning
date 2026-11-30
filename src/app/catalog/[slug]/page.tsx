@@ -6,6 +6,8 @@ import { getDemoCourseDetail, flattenLessons } from "@/lib/catalog";
 import { canAccessCatalog } from "@/lib/entitlement";
 import { getAppUser } from "@/lib/session";
 import { listProgressForUser } from "@/lib/progress-store";
+import { getListMembership } from "@/lib/lists";
+import { CourseListActions } from "@/components/course-list-actions";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -40,6 +42,9 @@ async function CourseDetailBody({ params }: Props) {
     lessons.find((l) => l.id === inProgress?.lessonId) ??
     lessons.find((l) => !completed.has(l.id)) ??
     lessons[0];
+  const membership = user
+    ? await getListMembership(user.id, course.id)
+    : { inWishlist: false, inFavorites: false };
 
   return (
     <>
@@ -61,6 +66,14 @@ async function CourseDetailBody({ params }: Props) {
       <p className="mt-4 text-sm text-[var(--muted)]">
         {course.durationMin} min · {lessons.length} lecciones
       </p>
+
+      <CourseListActions
+        courseId={course.id}
+        signedIn={Boolean(user)}
+        initialInWishlist={membership.inWishlist}
+        initialInFavorites={membership.inFavorites}
+        returnTo={`/catalog/${course.slug}`}
+      />
 
       {unlocked && continueLesson ? (
         <div className="mt-8">
