@@ -250,7 +250,13 @@ export function CourseCover({
   }
   if (slug === "espana-andalucia-vinos") {
     return (
-      <CoverAndalucia className={className} title="Andalucía" uid={uid} />
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className={className}
+        src="/courses/espana/montilla-moriles.png"
+        alt={title || "España · Andalucía"}
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
     );
   }
   return (

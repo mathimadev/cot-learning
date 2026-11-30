@@ -2,66 +2,218 @@ import type { InteractiveLessonContent, CourseExam } from "@/lib/wine-types";
 
 export const ANDALUCIA_COURSE_ID = "crs_wine_andalucia";
 
+const ASSET = {
+  montilla: "/courses/espana/montilla-moriles.png",
+  huelva: "/courses/espana/condado-huelva.png",
+  jerezStyles: "/courses/espana/vinos-de-jerez.png",
+  jerezSolera: "/courses/espana/jerez-solera.png",
+  malaga: "/courses/espana/malaga-do.png",
+} as const;
+
+const MAP = {
+  ubicacion: "/courses/espana/maps/mapa-ubicacion.html",
+  comunidades: "/courses/espana/maps/mapa-comunidades.html",
+  vinicolas: "/courses/espana/maps/mapa-regiones-vinicolas.html",
+} as const;
+
+/**
+ * España · Andalucía — restructured from Notion source of truth
+ * (Secciones 1–9: geografía, D.O., crianza, regiones, Andalucía DOs).
+ */
 export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
   {
     lessonId: "les_es_mapa",
     theme: "andalucia",
-    heroLabel: "España vinícola",
+    heroLabel: "Sección 1 · Ubicación",
     sections: [
       {
         id: "es-limites",
         title: "El mapa de España",
         narration:
-          "España limita al norte con el Mar Cantábrico, Francia y Andorra; al oeste con Portugal y el Atlántico; al este con el Mediterráneo; al sur con África. Es un país de contrastes vinícolas de norte a sur.",
+          "Actualmente España cuenta con noventa y seis denominaciones de origen distribuidas por dieciocho regiones, con un consumo aproximado de sesenta litros per cápita. Al norte: Mar Cantábrico, Francia y Andorra. Al oeste: Portugal y el océano Atlántico. Al este: Mediterráneo. Al sur: África.",
         illustration: "map-spain",
+        visual: {
+          kind: "embed",
+          src: MAP.ubicacion,
+          title: "Mapa interactivo de ubicación de España",
+          minHeight: 520,
+        },
         blocks: [
+          {
+            type: "stat-row",
+            items: [
+              { label: "D.O.", value: "96" },
+              { label: "Regiones", value: "18" },
+              { label: "Consumo pc", value: "≈ 60 L" },
+            ],
+          },
           {
             type: "bullets",
             items: [
-              "Norte: Cantábrico, Francia, Andorra",
-              "Oeste: Portugal y Atlántico",
+              "Norte: Mar Cantábrico, Francia, Andorra",
+              "Oeste: Portugal y océano Atlántico",
               "Este: Mediterráneo",
               "Sur: África",
             ],
           },
           {
-            type: "stat-row",
-            items: [
-              { label: "D.O. (aprox.)", value: "96" },
-              { label: "Regiones", value: "18" },
-              { label: "Consumo pc", value: "≈ 60 L" },
-            ],
+            type: "callout",
+            title: "Explora el mapa",
+            text: "Pasa el cursor o toca los puntos para ver los límites. Debajo tienes también el mapa de comunidades autónomas.",
+          },
+          {
+            type: "embed",
+            src: MAP.comunidades,
+            title: "Comunidades autónomas de España",
+            minHeight: 520,
           },
         ],
       },
+    ],
+  },
+  {
+    lessonId: "les_es_denominaciones",
+    theme: "andalucia",
+    heroLabel: "Sección 2 · Denominaciones",
+    sections: [
       {
         id: "es-vcprd",
         title: "Amparo y V.C.P.R.D.",
         narration:
-          "Para que un vino sea amparado por una denominación de origen debe haberse producido, criado y embotellado en la zona protegida. Para exportar, se ampara bajo V.C.P.R.D.: vino de calidad producido en una región determinada.",
+          "Para que un vino pueda ser amparado por una denominación de origen debe haber sido producido, criado y embotellado en la zona de la propiedad y crianza amparada. Al igual que en otros países, para poder exportar se ampara bajo V.C.P.R.D.: vino de calidad producido por una región determinada.",
         illustration: "barrel-cellar",
         blocks: [
           {
             type: "callout",
             title: "V.C.P.R.D.",
-            text: "Vino de Calidad Producido en una Región Determinada — marco europeo de calidad geográfica.",
+            text: "Vino de Calidad Producido por una Región Determinada — marco europeo de calidad geográfica.",
           },
           {
             type: "prose",
-            text: "España clasifica sus vinos en categorías como D.O.C. (denominación de origen calificada, desde 1991), D.O., D.O.E., D.O.P., vinos de la tierra y vinos de mesa.",
+            text: "España clasifica sus vinos en las siguientes categorías. Toca cada tarjeta para ver el detalle.",
+          },
+          {
+            type: "classify-cards",
+            items: [
+              {
+                code: "D.O.C.",
+                label: "Denominación de Origen Calificada (1991)",
+                detail:
+                  "Máximo nivel. En 1991 se reconocieron 2 D.O.C. (denominaciones de origen calificada).",
+              },
+              {
+                code: "D.O.",
+                label: "Denominación de Origen (1970)",
+                detail:
+                  "Marco principal desde 1970 para las 94 denominaciones adicionales respecto a las calificadas.",
+              },
+              {
+                code: "D.O.E.",
+                label: "Denominación de Origen Específica",
+                detail:
+                  "Figura específica dentro del sistema español de calidad geográfica.",
+              },
+              {
+                code: "D.O.P.",
+                label: "Denominación de Origen Provisional",
+                detail:
+                  "Estatus provisional mientras se consolida el reconocimiento pleno.",
+              },
+              {
+                code: "Vinos de tierra",
+                label: "Equivalente a Vin de pays (Francia)",
+                detail:
+                  "Indicación geográfica de nivel inferior a D.O., similar al vin de pays francés.",
+              },
+              {
+                code: "Vinos de mesa",
+                label: "Equivalente a Vin de table",
+                detail:
+                  "Categoría base sin denominación geográfica de calidad.",
+              },
+            ],
           },
         ],
       },
+    ],
+  },
+  {
+    lessonId: "les_es_crianza",
+    theme: "andalucia",
+    heroLabel: "Sección 3 · Crianza",
+    sections: [
+      {
+        id: "cri-niveles",
+        title: "Cuatro niveles de crianza",
+        narration:
+          "Los vinos también se califican según su crianza en cuatro niveles: Origen, Crianza, Reserva y Gran Reserva. Origen no exige envejecimiento legal: vinos nuevos salen antes de Navidad y vinos jóvenes en primavera. Crianza, Reserva y Gran Reserva marcan tiempos mínimos de barrica y botella.",
+        illustration: "aging-ladder",
+        blocks: [
+          {
+            type: "crianza-ladder",
+            levels: [
+              {
+                name: "Origen",
+                summary:
+                  "La legislación española no exige tiempo de envejecimiento antes de salir al mercado. Se clasifica en dos:",
+                tinto:
+                  "Vinos nuevos: salen al mercado antes de Navidad. Vinos jóvenes: salen en primavera (finales de febrero / principios de marzo), similares al Beaujolais, pensados para consumirse en un año.",
+              },
+              {
+                name: "Crianza",
+                summary:
+                  "Envejecimiento regulado antes de salir al mercado.",
+                tinto:
+                  "2 años de envejecimiento; mínimo 12 meses en barrica.",
+                blanco:
+                  "Mínimo 6 meses en barrica y de 6 a 12 meses en botella.",
+              },
+              {
+                name: "Reserva",
+                summary: "Mayor crianza en barrica y botella.",
+                tinto: "Mínimo 1 año en barrica y 2 años en botella.",
+                blanco: "6 meses en barrica y 18 meses en botella.",
+              },
+              {
+                name: "Gran Reserva",
+                summary:
+                  "Cinco años de envejecimiento; suelen reservarse a muy buenos años.",
+                tinto: "Mínimo 2 años en barrica y 3 en botella.",
+                blanco:
+                  "Mínimo 6 meses en barrica y 3,5 años en botella.",
+              },
+            ],
+          },
+          {
+            type: "callout",
+            title: "Memoriza la escalera",
+            text: "Origen → Crianza → Reserva → Gran Reserva. Los mínimos de barrica y botella salen en el examen.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lessonId: "les_es_regiones",
+    theme: "andalucia",
+    heroLabel: "Sección 4 · Regiones",
+    sections: [
       {
         id: "es-regiones",
-        title: "Regiones vinícolas",
+        title: "Regiones vinícolas de España",
         narration:
-          "Entre las regiones vinícolas de España están Andalucía, Aragón, Baleares, Canarias, Castilla y León, Castilla-La Mancha, Cataluña, Comunidad Valenciana, Galicia, La Rioja, Madrid, Murcia, Navarra, País Vasco, Extremadura y Asturias.",
+          "Las regiones vinícolas que comprenden España son: Andalucía, Aragón, Islas Baleares, Islas Canarias, Castilla y León, Castilla-La Mancha, Cataluña, Comunidad Valenciana, Galicia, La Rioja, Madrid, Murcia, Navarra, País Vasco, Extremadura y Asturias.",
         illustration: "map-spain",
+        visual: {
+          kind: "embed",
+          src: MAP.vinicolas,
+          title: "Mapa interactivo de regiones vinícolas",
+          minHeight: 560,
+        },
         blocks: [
           {
             type: "prose",
-            text: "Este curso profundiza en Andalucía, el sur de España, cuna de estilos únicos de crianza biológica y oxidativa.",
+            text: "Cambia entre «Zonas vinícolas» y «Comunidades» en el mapa. Este curso profundiza en Andalucía; Aragón tiene su propio recorrido en el catálogo.",
           },
           {
             type: "bullets",
@@ -76,73 +228,42 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
     ],
   },
   {
-    lessonId: "les_es_crianza",
+    lessonId: "les_and_panorama",
     theme: "andalucia",
-    heroLabel: "Crianza en España",
+    heroLabel: "Sección 5 · Andalucía",
     sections: [
       {
-        id: "cri-origen",
-        title: "Nivel Origen",
+        id: "and-dos",
+        title: "Denominaciones de Andalucía",
         narration:
-          "La legislación española no exige tiempo de envejecimiento para el nivel Origen. Se distinguen vinos nuevos, que salen antes de Navidad, y vinos jóvenes, que salen en primavera, similares al Beaujolais, pensados para consumirse en un año.",
-        illustration: "aging-ladder",
+          "En Andalucía destacan cuatro denominaciones de origen: Montilla-Moriles, Condado de Huelva, Jerez-Sherry y Manzanilla de Sanlúcar de Barrameda, y Málaga. Son el corazón de la crianza biológica y oxidativa del sur de España.",
+        illustration: "map-spain",
         blocks: [
           {
             type: "wine-styles",
             styles: [
               {
-                name: "Vinos nuevos",
-                note: "Al mercado antes de Navidad",
+                name: "Montilla-Moriles",
+                note: "Córdoba–Málaga · Pedro Ximénez protagonista",
               },
               {
-                name: "Vinos jóvenes",
-                note: "Salida en primavera (finales de febrero / marzo)",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "cri-crianza",
-        title: "Crianza",
-        narration:
-          "Para tintos, la crianza marca dos años de envejecimiento antes de salir al mercado, con un mínimo de doce meses en barrica. Para blancos, mínimo seis meses en barrica y de seis a doce meses en botella.",
-        illustration: "barrel-cellar",
-        blocks: [
-          {
-            type: "stat-row",
-            items: [
-              { label: "Tinto · total", value: "2 años" },
-              { label: "Tinto · barrica", value: "≥ 12 meses" },
-              { label: "Blanco · barrica", value: "≥ 6 meses" },
-            ],
-          },
-        ],
-      },
-      {
-        id: "cri-reserva",
-        title: "Reserva y Gran Reserva",
-        narration:
-          "Reserva: tintos con mínimo un año en barrica y dos en botella; blancos seis meses en barrica y dieciocho en botella. Gran Reserva: cinco años de envejecimiento; tintos dos en barrica y tres en botella; blancos seis meses en barrica y tres años y medio en botella. Suelen reservarse a muy buenos años.",
-        illustration: "aging-ladder",
-        blocks: [
-          {
-            type: "wine-styles",
-            styles: [
-              {
-                name: "Reserva",
-                note: "Tinto: 1 año barrica + 2 botella · Blanco: 6 m barrica + 18 m botella",
+                name: "Condado de Huelva",
+                note: "Costa atlántica · Zalema y tradición marinera",
               },
               {
-                name: "Gran Reserva",
-                note: "Tinto: 2 años barrica + 3 botella · Blanco: 6 m + 3,5 años botella",
+                name: "Jerez · Manzanilla",
+                note: "Cádiz · Palomino, flor y solera",
+              },
+              {
+                name: "Málaga",
+                note: "Costa del Sol · Moscatel y asoleo",
               },
             ],
           },
           {
             type: "callout",
-            title: "Cuatro peldaños",
-            text: "Origen → Crianza → Reserva → Gran Reserva. Memoriza los mínimos: te servirán en el examen.",
+            title: "Siguiente",
+            text: "Las lecciones siguientes detallan cada D.O. con mapas, sellos y estilos tipicos.",
           },
         ],
       },
@@ -151,7 +272,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
   {
     lessonId: "les_and_montilla",
     theme: "andalucia",
-    heroLabel: "Montilla-Moriles",
+    heroLabel: "Sección 6 · Montilla-Moriles",
     sections: [
       {
         id: "mm-lugar",
@@ -159,6 +280,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         narration:
           "Montilla-Moriles se sitúa en el sur de España, entre las provincias de Córdoba y Málaga, con unas dieciocho mil quinientas hectáreas de viña.",
         illustration: "vineyard-hills",
+        visual: {
+          kind: "image",
+          src: ASSET.montilla,
+          alt: "Sello y mapa de la Denominación de Origen Montilla-Moriles",
+        },
         blocks: [
           {
             type: "stat-row",
@@ -198,7 +324,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
           {
             type: "wine-styles",
             styles: [
-              { name: "Fino", note: "Pálido y seco" },
+              { name: "Fino", note: "Pálido y seco (tipo sherry)" },
               { name: "Amontillado", note: "Dorado, seco, suave" },
               { name: "Oloroso", note: "Oscuro, envejecido, seco" },
               { name: "Raya", note: "Entre fino y oloroso" },
@@ -213,7 +339,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
   {
     lessonId: "les_and_huelva",
     theme: "andalucia",
-    heroLabel: "Condado de Huelva",
+    heroLabel: "Sección 7 · Condado de Huelva",
     sections: [
       {
         id: "hu-historia",
@@ -221,6 +347,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         narration:
           "La región se extiende a lo largo del bajo Guadalquivir, de donde salieron las tres carabelas de Colón. Los vinos del Condado de Huelva pertenecen a la línea de vinos viejos nacidos en los siglos dieciséis y diecisiete, junto a Oporto, Marsala y Madeira.",
         illustration: "atlantic-coast",
+        visual: {
+          kind: "image",
+          src: ASSET.huelva,
+          alt: "Mapa de la Denominación de Origen Condado de Huelva",
+        },
         blocks: [
           {
             type: "prose",
@@ -255,7 +386,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
   {
     lessonId: "les_and_jerez",
     theme: "andalucia",
-    heroLabel: "Jerez · Manzanilla",
+    heroLabel: "Sección 8 · Jerez · Manzanilla",
     sections: [
       {
         id: "jz-origen",
@@ -276,6 +407,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         narration:
           "En la provincia de Cádiz, extremo meridional de España, bajo influencia mediterránea y atlántica. Temperatura media anual de unos veintidós grados, precipitación media de seiscientos cincuenta milímetros, con el sesenta por ciento entre octubre y diciembre. Suelo de albariza. Unas once mil doscientas cincuenta hectáreas; viticultura casi monovarietal: noventa y cinco por ciento Palomino.",
         illustration: "vineyard-hills",
+        visual: {
+          kind: "image",
+          src: ASSET.jerezSolera,
+          alt: "Diagrama del sistema de soleras y criaderas de Jerez",
+        },
         blocks: [
           {
             type: "stat-row",
@@ -295,6 +431,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
             ],
             red: [],
           },
+          {
+            type: "callout",
+            title: "Sistema de soleras",
+            text: "Las categorías se distinguen por tipo, no por añada: el sistema de soleras mezcla vinos de distintas cosechas. Mínimo 3 años (fino/manzanilla), 5 amontillado, 7 oloroso.",
+          },
         ],
       },
       {
@@ -303,6 +444,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         narration:
           "Fino: pajizo pálido, aroma a nueces, seco y ligero, envejecido bajo flor, unos quince grados, se sirve muy frío. Amontillado: ámbar, nueces, unos dieciocho grados. Oloroso: ámbar a caoba, fragante, cuerpo, unos dieciocho grados. Manzanilla: solo en Sanlúcar de Barrameda, bajo flor, unos quince grados. Pale Cream y Cream completan la gama dulce.",
         illustration: "sherry-solera",
+        visual: {
+          kind: "image",
+          src: ASSET.jerezStyles,
+          alt: "Gama de vinos de Jerez: Fino, Amontillado, Oloroso, Manzanilla, Pale Cream y Cream",
+        },
         blocks: [
           {
             type: "wine-styles",
@@ -313,26 +459,25 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
               },
               {
                 name: "Amontillado",
-                note: "Ámbar, fresco a nueces · ≈ 18°",
+                note: "Ámbar, fresco a nueces · ≈ 18° · mínimo ≈ 5 años",
               },
               {
                 name: "Oloroso",
-                note: "Ámbar–caoba, fragante, con cuerpo · ≈ 18°",
+                note: "Ámbar–caoba, fragante, con cuerpo · ≈ 18° · mínimo ≈ 7 años",
               },
               {
                 name: "Manzanilla",
-                note: "Solo Sanlúcar · bajo flor · ≈ 15°",
+                note: "Solo Sanlúcar de Barrameda · bajo flor · ≈ 15°",
               },
               {
-                name: "Pale Cream / Cream",
-                note: "Dulces; Cream con Pedro Ximénez, caoba oscuro",
+                name: "Pale Cream",
+                note: "Muy pálido, aroma pronunciado, dulce al paladar",
+              },
+              {
+                name: "Cream",
+                note: "Con Pedro Ximénez, caoba oscuro, redondo · ≈ 18°",
               },
             ],
-          },
-          {
-            type: "callout",
-            title: "Sin añadas clásicas",
-            text: "Las categorías se distinguen por tipo, no por vintage: el sistema de soleras mezcla añadas. Mínimo 3 años (fino/manzanilla), 5 amontillado, 7 oloroso.",
           },
         ],
       },
@@ -341,7 +486,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
   {
     lessonId: "les_and_malaga",
     theme: "andalucia",
-    heroLabel: "D.O. Málaga",
+    heroLabel: "Sección 9 · Málaga",
     sections: [
       {
         id: "ma-historia",
@@ -349,6 +494,11 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         narration:
           "Los vinos de Málaga se exportaron al mundo en los siglos diecisiete y dieciocho. A mediados del diecinueve la demanda era tal que Málaga fue la segunda región vinícola de España. Hoy atraviesa tiempos difíciles, pero sigue siendo la D.O. andaluza con más municipios registrados: veinticinco.",
         illustration: "sun-dried-grapes",
+        visual: {
+          kind: "image",
+          src: ASSET.malaga,
+          alt: "Sello de la Denominación de Origen Málaga",
+        },
         blocks: [
           {
             type: "stat-row",
@@ -357,6 +507,10 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
               { label: "Viñas", value: "12.000 ha" },
               { label: "Municipios", value: "25" },
             ],
+          },
+          {
+            type: "prose",
+            text: "A pesar de ser la región vinícola más pequeña de Andalucía en superficie relativa de fama histórica, casi toda la provincia elabora vinos bajo el consejo regulador.",
           },
         ],
       },
@@ -414,12 +568,18 @@ export const ANDALUCIA_EXAM: CourseExam = {
     },
     {
       id: "eq2",
+      prompt: "¿Cuántas D.O. aproxima el curso para España?",
+      choices: ["18", "48", "96", "120"],
+      correctIndex: 2,
+    },
+    {
+      id: "eq3",
       prompt: "Mínimo de barrica para un tinto Crianza:",
       choices: ["3 meses", "6 meses", "12 meses", "24 meses"],
       correctIndex: 2,
     },
     {
-      id: "eq3",
+      id: "eq4",
       prompt: "Gran Reserva tinto exige, como mínimo:",
       choices: [
         "1 año barrica + 1 botella",
@@ -430,13 +590,13 @@ export const ANDALUCIA_EXAM: CourseExam = {
       correctIndex: 1,
     },
     {
-      id: "eq4",
+      id: "eq5",
       prompt: "Variedad dominante (≈70 %) en Montilla-Moriles:",
       choices: ["Palomino", "Zalema", "Pedro Ximénez", "Airén"],
       correctIndex: 2,
     },
     {
-      id: "eq5",
+      id: "eq6",
       prompt: "El Condado de Huelva se asocia históricamente con:",
       choices: [
         "El Camino de Santiago",
@@ -447,13 +607,13 @@ export const ANDALUCIA_EXAM: CourseExam = {
       correctIndex: 1,
     },
     {
-      id: "eq6",
+      id: "eq7",
       prompt: "Uva base (~95 %) de Jerez:",
       choices: ["Garnacha", "Palomino", "Tempranillo", "Verdejo"],
       correctIndex: 1,
     },
     {
-      id: "eq7",
+      id: "eq8",
       prompt: "La Manzanilla se elabora exclusivamente en:",
       choices: [
         "Jerez de la Frontera",
@@ -464,13 +624,13 @@ export const ANDALUCIA_EXAM: CourseExam = {
       correctIndex: 1,
     },
     {
-      id: "eq8",
+      id: "eq9",
       prompt: "Envejecimiento mínimo típico de un Oloroso:",
       choices: ["1 año", "3 años", "5 años", "7 años"],
       correctIndex: 3,
     },
     {
-      id: "eq9",
+      id: "eq10",
       prompt: "Método tradicional de concentración en Málaga:",
       choices: [
         "Congelación de mosto",
@@ -481,10 +641,21 @@ export const ANDALUCIA_EXAM: CourseExam = {
       correctIndex: 1,
     },
     {
-      id: "eq10",
+      id: "eq11",
       prompt: "Suelo característico de Jerez:",
       choices: ["Pizarra", "Albariza", "Granito", "Arcilla roja volcánica"],
       correctIndex: 1,
+    },
+    {
+      id: "eq12",
+      prompt: "¿Cuál NO es una D.O. andaluza de este curso?",
+      choices: [
+        "Montilla-Moriles",
+        "Condado de Huelva",
+        "Ribera del Duero",
+        "Málaga",
+      ],
+      correctIndex: 2,
     },
   ],
 };

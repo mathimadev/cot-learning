@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunidades Autónomas de España</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Arial,Helvetica,sans-serif;background:#f3eee6;color:#000;
+    display:flex;align-items:center;justify-content:center;min-height:100vh}
+
+  .stage{position:relative;width:min(96vw,800px,96vh);aspect-ratio:1/1}
+  svg{width:100%;height:100%;display:block;overflow:visible}
+
+  .neigh{stroke:#fff;stroke-width:1.5}
+  .portugal{fill:#8a8a8a}
+  .france{fill:#b8b8b8}
+  .africa{fill:#2a2a2a}
+  .sea{font-style:italic;fill:#999;font-size:17px;letter-spacing:3px}
+  .outline{fill:none;stroke:#222;stroke-width:2;pointer-events:none}
+
+  .region{stroke:#fff;stroke-width:1.5;cursor:pointer;transition:fill .35s}
+  .region.active{fill:#fff !important;stroke:#000;stroke-width:2}
+
+  .hotspot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:2;outline:none}
+  .dot{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #000;
+    position:relative;transition:transform .3s}
+  .dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #000;
+    animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+  .hotspot.active .dot{transform:scale(1.5)}
+  .hotspot.active{z-index:20}
+
+  .tip{position:absolute;left:24px;top:-18px;padding:8px 14px;border-radius:6px;white-space:nowrap;
+    background:#fff;border:2px solid #000;color:#000;font-weight:bold;font-style:italic;
+    font-size:14px;letter-spacing:.5px;box-shadow:5px 5px 0 #000;
+    opacity:0;visibility:hidden;transform:translateY(8px) scale(.9);
+    transition:all .3s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
+  .hotspot.left .tip{left:auto;right:24px}
+  .hotspot.active .tip{opacity:1;visibility:visible;transform:none}
+  @media(max-width:600px){.tip{font-size:11px;padding:6px 10px}}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <svg viewBox="0 0 736 736" aria-label="Mapa de las comunidades autónomas de España">
+    <defs><clipPath id="clipSpain"><path id="clipPath"/></clipPath></defs>
+
+    <text class="sea" x="30" y="260" transform="rotate(-90 30 260)">OCÉANO ATLÁNTICO</text>
+    <text class="sea" x="560" y="560">MEDITERRÁNEO</text>
+    <text class="sea" x="300" y="45">MAR CANTÁBRICO</text>
+
+    <path id="france"   class="neigh france"/>
+    <path id="africa"   class="neigh africa"/>
+    <path id="portugal" class="neigh portugal"/>
+
+    <g id="regions" clip-path="url(#clipSpain)"></g>
+    <path id="outline" class="outline"/>
+    <g id="islands"></g>
+    <circle cx="640" cy="158" r="3.5" fill="#000" stroke="#fff"/>
+  </svg>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+// Curva suave (Catmull-Rom -> Bézier) para contornos y costas
+function smooth(pts, t = 0.5){
+  const n = pts.length, p = i => pts[(i + n) % n];
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for(let i = 0; i < n; i++){
+    const p0=p(i-1), p1=p(i), p2=p(i+1), p3=p(i+2);
+    d += `C${p1[0]+(p2[0]-p0[0])*t/3},${p1[1]+(p2[1]-p0[1])*t/3} ${p2[0]-(p3[0]-p1[0])*t/3},${p2[1]-(p3[1]-p1[1])*t/3} ${p2[0]},${p2[1]}`;
+  }
+  return d + "Z";
+}
+// Polígono recto (para fronteras internas)
+const poly = pts => "M" + pts.map(p => p.join(",")).join("L") + "Z";
+
+// ---------- Contornos base ----------
+const spain = [
+ [100,100],[125,90],[150,76],[172,68],[190,78],[230,82],[270,90],[310,97],[350,93],[390,100],
+ [435,103],[465,122],[495,130],[530,142],[560,135],[580,145],[605,157],[625,155],[650,153],[675,162],
+ [668,185],[655,200],[630,215],[610,228],[585,240],[565,262],[553,278],[535,305],[520,330],[510,350],
+ [520,375],[538,388],[525,400],[505,412],[495,435],[490,458],[465,468],[447,480],[435,505],[418,515],
+ [395,513],[370,515],[340,516],[305,518],[285,525],[265,535],[250,552],[235,548],[220,538],[205,515],
+ [190,495],[170,480],[155,470],[153,450],[165,430],[172,415],[168,395],[178,375],[185,355],[170,340],
+ [162,322],[185,320],[190,295],[200,275],[200,250],[210,235],[232,215],[225,200],[190,185],[160,185],
+ [140,185],[115,172],[110,155],[115,135],[105,115]
+];
+const spainD = smooth(spain, 0.6);
+$("clipPath").setAttribute("d", spainD);
+$("outline").setAttribute("d", spainD);
+
+$("portugal").setAttribute("d", smooth([
+ [190,185],[225,200],[232,215],[210,235],[200,250],[200,275],[190,295],[185,320],[162,322],[170,340],
+ [185,355],[178,375],[168,395],[172,415],[165,430],[153,450],[155,470],[135,465],[118,430],[112,380],
+ [112,320],[120,260],[140,215],[160,195]]));
+$("france").setAttribute("d", smooth([
+ [580,145],[590,100],[610,60],[660,30],[736,10],[736,175],[675,162],[650,153],[625,155],[605,157]], 0.4));
+$("africa").setAttribute("d", smooth([
+ [330,736],[350,705],[400,680],[470,655],[540,650],[620,665],[690,650],[736,640],[736,736]]));
+
+// ---------- Comunidades autónomas (polígonos aproximados, recortados por la costa) ----------
+// dot = posición del punto en el mapa; left = tooltip hacia la izquierda
+const R = [
+ {id:"clm", name:"CASTILLA-LA MANCHA", fill:"#6a6a6a", dot:[400,350],
+  pts:[[0,0],[736,0],[736,736],[0,736]]}, // base: rellena huecos
+ {id:"gal", name:"GALICIA", fill:"#5a5a5a", dot:[150,130],
+  pts:[[60,40],[205,40],[207,100],[213,140],[213,150],[225,185],[235,215],[60,215]]},
+ {id:"ast", name:"ASTURIAS", fill:"#8c8c8c", dot:[265,98],
+  pts:[[205,40],[322,40],[322,125],[290,125],[250,128],[213,140],[207,100]]},
+ {id:"can", name:"CANTABRIA", fill:"#6e6e6e", dot:[352,100],
+  pts:[[322,40],[385,40],[385,130],[350,138],[322,125]]},
+ {id:"pv", name:"PAÍS VASCO", fill:"#3c3c3c", dot:[415,118],
+  pts:[[385,40],[442,40],[444,100],[450,140],[435,162],[395,160],[385,130]]},
+ {id:"nav", name:"NAVARRA", fill:"#b0b0b0", dot:[472,118],
+  pts:[[442,40],[500,40],[500,120],[495,150],[480,185],[465,200],[445,175],[435,162],[450,140],[444,100]]},
+ {id:"rio", name:"LA RIOJA", fill:"#5a5a5a", dot:[425,182],
+  pts:[[395,160],[435,162],[445,175],[465,200],[430,195],[405,185]]},
+ {id:"ara", name:"ARAGÓN", fill:"#8e8e8e", dot:[505,215],
+  pts:[[500,40],[556,40],[560,120],[553,170],[552,205],[548,250],[540,275],[515,295],[490,318],[468,318],[452,290],[440,250],[442,218],[465,200],[480,185],[495,150],[500,120]]},
+ {id:"cat", name:"CATALUÑA", fill:"#4a4a4a", dot:[612,170], left:true,
+  pts:[[556,40],[700,40],[700,270],[560,285],[540,275],[548,250],[552,205],[553,170],[560,120]]},
+ {id:"cyl", name:"CASTILLA Y LEÓN", fill:"#aaaaaa", dot:[300,200],
+  pts:[[213,140],[250,128],[290,125],[322,125],[350,138],[385,130],[385,150],[395,160],[405,185],[430,195],[442,218],[440,250],[430,262],[400,258],[386,248],[380,245],[360,232],[335,238],[316,260],[322,290],[300,292],[273,285],[215,278],[190,278],[190,215],[235,215],[225,185],[213,150]]},
+ {id:"mad", name:"MADRID", fill:"#3a3a3a", dot:[350,272],
+  pts:[[335,238],[360,232],[380,245],[386,275],[382,300],[350,303],[322,290],[316,260]]},
+ {id:"ext", name:"EXTREMADURA", fill:"#3c3c3c", dot:[230,355],
+  pts:[[150,280],[215,278],[273,285],[290,305],[305,345],[308,380],[300,398],[290,402],[260,420],[230,428],[190,430],[150,440]]},
+ {id:"val", name:"COMUNIDAD VALENCIANA", fill:"#b5b5b5", dot:[495,360], left:true,
+  pts:[[540,275],[585,275],[585,430],[495,430],[480,415],[468,385],[470,350],[480,330],[490,318],[515,295]]},
+ {id:"mur", name:"MURCIA", fill:"#4a4a4a", dot:[460,445], left:true,
+  pts:[[445,385],[468,385],[480,415],[495,430],[520,430],[520,500],[420,500],[415,450],[420,415],[435,395]]},
+ {id:"and", name:"ANDALUCÍA", fill:"#909090", dot:[310,472],
+  pts:[[120,470],[150,445],[190,430],[230,428],[260,420],[290,402],[330,398],[375,395],[400,400],[420,415],[415,450],[420,500],[420,570],[120,570]]}
+];
+
+const regionsG = $("regions"), stage = $("stage");
+const byId = {};
+function register(id, el, hs){ byId[id] = {els:[el], hs}; }
+function bind(id){
+  const {els, hs} = byId[id];
+  const on  = () => [...els, hs].forEach(e => e.classList.add("active"));
+  const off = () => [...els, hs].forEach(e => e.classList.remove("active"));
+  [...els, hs].forEach(e => {
+    e.addEventListener("mouseenter", on); e.addEventListener("mouseleave", off);
+    e.addEventListener("focus", on);      e.addEventListener("blur", off);
+  });
+}
+function addHotspot(id, name, [x, y], left){
+  const h = document.createElement("div");
+  h.className = "hotspot" + (left ? " left" : "");
+  h.tabIndex = 0;
+  h.style.left = (x/736*100) + "%"; h.style.top = (y/736*100) + "%";
+  h.innerHTML = `<div class="dot"></div><div class="tip">${name}</div>`;
+  stage.appendChild(h);
+  return h;
+}
+
+R.forEach(r => {
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", poly(r.pts));
+  p.setAttribute("class", "region");
+  p.style.fill = r.fill;
+  regionsG.appendChild(p);
+  register(r.id, p, addHotspot(r.id, r.name, r.dot, r.left));
+  bind(r.id);
+});
+
+// ---------- Islas y ciudades autónomas (se resaltan como grupo) ----------
+const islandsG = $("islands");
+function addIslands(id, name, shapes, dot, left){
+  const els = shapes.map(s => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", s.circle
+      ? `M${s.circle[0]-s.circle[2]},${s.circle[1]} a${s.circle[2]},${s.circle[2]} 0 1,0 ${s.circle[2]*2},0 a${s.circle[2]},${s.circle[2]} 0 1,0 ${-s.circle[2]*2},0Z`
+      : smooth(s));
+    p.setAttribute("class", "region"); p.style.fill = "#4a4a4a";
+    islandsG.appendChild(p); return p;
+  });
+  const hs = addHotspot(id, name, dot, left);
+  byId[id] = {els, hs}; bind(id);
+}
+addIslands("bal", "BALEARES", [
+  [[625,408],[640,398],[655,386],[670,392],[685,405],[680,425],[662,433],[645,425]],
+  [[705,378],[720,376],[730,385],[726,393],[712,388]],
+  [[563,458],[575,447],[582,455],[574,465],[566,466]]
+], [655,415], true);
+addIslands("can2", "CANARIAS", [
+  [[10,622],[18,620],[21,632],[14,636]],
+  [[60,648],[75,636],[92,633],[85,650],[70,662]],
+  [[106,658],[118,652],[126,660],[120,672],[108,670]],
+  [[175,650],[185,625],[196,610],[208,602],[205,616],[190,632],[182,650]],
+  [[40,656],[48,653],[49,659],[42,660]]
+], [110,640]);
+addIslands("cym", "CEUTA Y MELILLA", [
+  {circle:[282,562,6]}, {circle:[392,598,6]}
+], [337,582]);
+</script>
+</body>
+</html>
