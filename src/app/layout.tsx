@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
@@ -31,7 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${body.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
+        <Suspense
+          fallback={
+            <header className="border-b border-[var(--border)] h-14" />
+          }
+        >
+          <SiteHeader />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-[var(--border)] py-6 text-center text-sm text-[var(--muted)]">
           COT Learning · MVP sin pagos (entitlement stub)

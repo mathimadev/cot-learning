@@ -1,7 +1,18 @@
 /**
- * Catalog data access with an in-memory demo fallback when Postgres is empty
- * or unavailable. Replace seed data once migrations + seed run against a DB.
+ * Catalog access — demo data first; Prisma when a real DB has published rows.
  */
+
+import {
+  DEMO_COURSES,
+  DEMO_CATEGORIES,
+  DEMO_LEVELS,
+  findCourse,
+  findLesson,
+  flattenLessons,
+  type DemoCourse,
+  type DemoLevel,
+  type DemoLesson,
+} from "@/lib/demo-data";
 
 export type CatalogCourse = {
   id: string;
@@ -9,48 +20,54 @@ export type CatalogCourse = {
   slug: string;
   description: string;
   category: string;
-  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  level: DemoLevel;
   durationMin: number;
   status: "PUBLISHED" | "DRAFT" | "ARCHIVED";
+  instructor?: string;
+  lessonCount?: number;
 };
 
-export const DEMO_COURSES: CatalogCourse[] = [
-  {
-    id: "crs_demo_1",
-    title: "Fundamentos de aprendizaje digital",
-    slug: "fundamentos-aprendizaje-digital",
-    description:
-      "Introducción a la plataforma COT Learning: ritmo flexible, progreso persistente y contenido multiformato.",
-    category: "General",
-    level: "BEGINNER",
-    durationMin: 90,
-    status: "PUBLISHED",
-  },
-  {
-    id: "crs_demo_2",
-    title: "Diseño de experiencias interactivas",
-    slug: "diseno-experiencias-interactivas",
-    description:
-      "Cómo estructurar módulos, lecciones y reglas de completitud para contenido H5P, video y 3D.",
-    category: "Instrucción",
-    level: "INTERMEDIATE",
-    durationMin: 180,
-    status: "PUBLISHED",
-  },
-  {
-    id: "crs_demo_3",
-    title: "Progreso y diplomas verificables",
-    slug: "progreso-diplomas-verificables",
-    description:
-      "Modelo de progreso granular, reanudación multi-dispositivo y emisión de diplomas con QR.",
-    category: "Producto",
-    level: "ADVANCED",
-    durationMin: 120,
-    status: "PUBLISHED",
-  },
-];
+export type CatalogFilters = {
+  q?: string;
+  category?: string;
+  level?: DemoLevel | "";
+};
 
-export async function listPublishedCourses(): Promise<CatalogCourse[]> {
+export { DEMO_CATEGORIES, DEMO_LEVELS, findCourse, findLesson, flattenLessons };
+export type { DemoCourse, DemoLesson };
+
+function toCatalogCourse(c: DemoCourse): CatalogCourse {
+  return {
+    id: c.id,
+    title: c.title,
+    slug: c.slug,
+    description: c.description,
+    category: c.category,
+    level: c.level,
+    durationMin: c.durationMin,
+    status: c.status,
+    instructor: c.instructor,
+    lessonCount: flattenLessons(c).length,
+  };
+}
+
+export function filterDemoCourses(filters: CatalogFilters = {}): CatalogCourse[] {
+  const q = filters.q?.trim().toLowerCase() ?? "";
+  return DEMO_COURSES.filter((c) => {
+    if (filters.category && c.category !== filters.category) return false;
+    if (filters.level && c.level !== filters.level) return false;
+    if (!q) return true;
+    const hay = `${c.title} ${c.description} ${c.category} ${c.instructor}`.toLowerCase();
+    return hay.includes(q);
+  }).map(toCatalogCourse);
+}
+
+export async function listPublishedCourses(
+  filters: CatalogFilters = {},
+): Promise<CatalogCourse[]> {
+  if (!process.env.DATABASE_URL) {
+    return filterDemoCourses(filters);
+  }
   try {
     const { prisma } = await import("@/lib/prisma");
     const rows = await prisma.course.findMany({
@@ -68,27 +85,45 @@ export async function listPublishedCourses(): Promise<CatalogCourse[]> {
       },
     });
     if (rows.length === 0) {
-      return DEMO_COURSES;
+      return filterDemoCourses(filters);
     }
-    return rows.map((r) => ({
+    let mapped = rows.map((r) => ({
       id: r.id,
       title: r.title,
       slug: r.slug,
       description: r.description ?? "",
       category: r.category ?? "General",
-      level: r.level,
+      level: r.level as DemoLevel,
       durationMin: r.durationMin ?? 0,
-      status: r.status,
+      status: r.status as CatalogCourse["status"],
     }));
+    const q = filters.q?.trim().toLowerCase() ?? "";
+    if (filters.category) {
+      mapped = mapped.filter((c) => c.category === filters.category);
+    }
+    if (filters.level) {
+      mapped = mapped.filter((c) => c.level === filters.level);
+    }
+    if (q) {
+      mapped = mapped.filter((c) =>
+        `${c.title} ${c.description} ${c.category}`.toLowerCase().includes(q),
+      );
+    }
+    return mapped;
   } catch {
-    // No DB yet — foundation shell uses demo catalog.
-    return DEMO_COURSES;
+    return filterDemoCourses(filters);
   }
 }
 
 export async function getCourseBySlug(
   slug: string,
 ): Promise<CatalogCourse | null> {
+  const demo = findCourse(slug);
+  if (demo) return toCatalogCourse(demo);
   const courses = await listPublishedCourses();
   return courses.find((c) => c.slug === slug) ?? null;
+}
+
+export function getDemoCourseDetail(slug: string): DemoCourse | null {
+  return findCourse(slug) ?? null;
 }
