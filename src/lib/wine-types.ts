@@ -14,19 +14,47 @@ export type IllustratorKind =
   | "sun-dried-grapes"
   | "aging-ladder";
 
+export type SectionVisual =
+  | { kind: "svg"; name: IllustratorKind }
+  | { kind: "image"; src: string; alt: string }
+  | { kind: "embed"; src: string; title: string; minHeight?: number };
+
 export type InteractiveBlock =
   | { type: "prose"; text: string }
   | { type: "bullets"; items: string[] }
   | { type: "stat-row"; items: { label: string; value: string }[] }
   | { type: "varieties"; white: string[]; red: string[] }
   | { type: "wine-styles"; styles: { name: string; note: string }[] }
-  | { type: "callout"; title: string; text: string };
+  | { type: "callout"; title: string; text: string }
+  | { type: "image"; src: string; alt: string; caption?: string }
+  | {
+      type: "embed";
+      src: string;
+      title: string;
+      minHeight?: number;
+    }
+  | {
+      type: "classify-cards";
+      items: { code: string; label: string; detail: string }[];
+    }
+  | {
+      type: "crianza-ladder";
+      levels: {
+        name: string;
+        summary: string;
+        tinto?: string;
+        blanco?: string;
+      }[];
+    };
 
 export type InteractiveSection = {
   id: string;
   title: string;
   /** Narration script for SpeechSynthesis / audio controls */
   narration: string;
+  /** Preferred visual; falls back to `illustration` SVG when omitted. */
+  visual?: SectionVisual;
+  /** Legacy SVG illustration (Aragón + older Andalucía sections). */
   illustration: IllustratorKind;
   blocks: InteractiveBlock[];
 };

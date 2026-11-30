@@ -13,9 +13,12 @@ import type { DemoLesson } from "@/lib/demo-data";
 import type {
   InteractiveBlock,
   InteractiveLessonContent,
+  SectionVisual,
   WineTheme,
 } from "@/lib/wine-types";
 import { WineIllustration } from "@/components/wine-illustrations";
+import { ClassifyCards } from "@/components/wine-classify-cards";
+import { CrianzaLadder } from "@/components/wine-crianza-ladder";
 
 const STORAGE_KEY = "cot-progress-v1";
 
@@ -63,6 +66,41 @@ type Props = {
   examHref: string | null;
   isLastLesson: boolean;
 };
+
+function SectionVisualView({
+  visual,
+  fallbackIllustration,
+}: {
+  visual?: SectionVisual;
+  fallbackIllustration: InteractiveLessonContent["sections"][number]["illustration"];
+}) {
+  if (visual?.kind === "image") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={visual.src}
+        alt={visual.alt}
+        className="wine-section-img"
+      />
+    );
+  }
+  if (visual?.kind === "embed") {
+    return (
+      <iframe
+        src={visual.src}
+        title={visual.title}
+        className="wine-embed"
+        style={{ minHeight: visual.minHeight ?? 420 }}
+        loading="lazy"
+      />
+    );
+  }
+  return (
+    <WineIllustration
+      kind={visual?.kind === "svg" ? visual.name : fallbackIllustration}
+    />
+  );
+}
 
 function BlockView({ block }: { block: InteractiveBlock }) {
   switch (block.type) {
@@ -130,6 +168,30 @@ function BlockView({ block }: { block: InteractiveBlock }) {
           <p>{block.text}</p>
         </aside>
       );
+    case "image":
+      return (
+        <figure className="wine-inline-figure">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={block.src} alt={block.alt} className="wine-inline-img" />
+          {block.caption ? (
+            <figcaption>{block.caption}</figcaption>
+          ) : null}
+        </figure>
+      );
+    case "embed":
+      return (
+        <iframe
+          src={block.src}
+          title={block.title}
+          className="wine-embed wine-embed-block"
+          style={{ minHeight: block.minHeight ?? 480 }}
+          loading="lazy"
+        />
+      );
+    case "classify-cards":
+      return <ClassifyCards items={block.items} />;
+    case "crianza-ladder":
+      return <CrianzaLadder levels={block.levels} />;
     default:
       return null;
   }
@@ -302,8 +364,18 @@ export function InteractiveLessonPlayer({
             key={section.id}
             className={`wine-section ${revealed >= active ? "is-in" : ""}`}
           >
-            <div className="wine-section-visual">
-              <WineIllustration kind={section.illustration} />
+            <div
+              className={`wine-section-visual${
+                section.visual?.kind === "embed" ||
+                section.blocks.some((b) => b.type === "embed")
+                  ? " wine-section-visual-wide"
+                  : ""
+              }`}
+            >
+              <SectionVisualView
+                visual={section.visual}
+                fallbackIllustration={section.illustration}
+              />
             </div>
             <div className="wine-section-body">
               <div className="wine-section-head">
