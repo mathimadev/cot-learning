@@ -8,6 +8,9 @@ import { getAppUser } from "@/lib/session";
 import { listProgressForUser } from "@/lib/progress-store";
 import { getListMembership } from "@/lib/lists";
 import { CourseListActions } from "@/components/course-list-actions";
+import { examHref, isWineCourse } from "@/lib/wine-courses";
+import { lessonsCompletedForCourse } from "@/lib/course-status";
+import { getExamAttempt } from "@/lib/exam-store";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -45,6 +48,13 @@ async function CourseDetailBody({ params }: Props) {
   const membership = user
     ? await getListMembership(user.id, course.id)
     : { inWishlist: false, inFavorites: false };
+  const wine = isWineCourse(course.id);
+  const allLessonsDone = user
+    ? lessonsCompletedForCourse(user.id, course.id)
+    : false;
+  const examPassed = user
+    ? Boolean(getExamAttempt(user.id, course.id)?.passed)
+    : false;
 
   return (
     <>
@@ -56,6 +66,7 @@ async function CourseDetailBody({ params }: Props) {
       </Link>
       <p className="mt-6 text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
         {course.category} · {course.level.toLowerCase()} · {course.instructor}
+        {wine ? " · interactivo + examen" : ""}
       </p>
       <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)]">
         {course.title}
@@ -65,6 +76,7 @@ async function CourseDetailBody({ params }: Props) {
       </p>
       <p className="mt-4 text-sm text-[var(--muted)]">
         {course.durationMin} min · {lessons.length} lecciones
+        {wine ? " · diploma con examen ≥70%" : ""}
       </p>
 
       <CourseListActions
@@ -76,13 +88,25 @@ async function CourseDetailBody({ params }: Props) {
       />
 
       {unlocked && continueLesson ? (
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={`/learn/${course.slug}/${continueLesson.slug}`}
             className="inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Continuar · {continueLesson.title}
           </Link>
+          {wine ? (
+            <Link
+              href={examHref(course.slug)}
+              className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)]"
+            >
+              {examPassed
+                ? "Ver / repetir examen"
+                : allLessonsDone
+                  ? "Presentar examen final"
+                  : "Examen final (tras lecciones)"}
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
@@ -100,6 +124,18 @@ async function CourseDetailBody({ params }: Props) {
             Entrar / registrarse
           </Link>
         </div>
+      ) : null}
+
+      {wine ? (
+        <p className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+          Lecciones interactivas con narración (síntesis de voz del navegador),
+          ilustraciones vectoriales y examen final. Aprueba con 70% o más para
+          desbloquear el diploma en{" "}
+          <Link href="/diplomas" className="text-[var(--accent)] hover:underline">
+            Mis diplomas
+          </Link>
+          .
+        </p>
       ) : null}
 
       <section className="mt-12">

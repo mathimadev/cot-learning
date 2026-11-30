@@ -2,11 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { findLesson, nextLesson } from "@/lib/demo-data";
+import { findLesson, flattenLessons, nextLesson } from "@/lib/demo-data";
 import { canAccessCatalog } from "@/lib/entitlement";
 import { getAppUser } from "@/lib/session";
 import { getProgress } from "@/lib/progress-store";
 import { LessonPlayer } from "@/components/lesson-player";
+import { InteractiveLessonPlayer } from "@/components/interactive-lesson-player";
+import {
+  examHref,
+  getInteractiveContent,
+  isWineCourse,
+  wineThemeForCourse,
+} from "@/lib/wine-courses";
 
 type Props = {
   params: Promise<{ courseSlug: string; lessonSlug: string }>;
@@ -52,6 +59,27 @@ async function PlayerBody({ params }: Props) {
   }
 
   const nxt = nextLesson(course, lesson.id);
+  const all = flattenLessons(course);
+  const isLast = all[all.length - 1]?.id === lesson.id;
+  const interactive = getInteractiveContent(lesson.id);
+
+  if (lesson.contentType === "INTERACTIVE" && interactive) {
+    return (
+      <InteractiveLessonPlayer
+        courseId={course.id}
+        courseSlug={course.slug}
+        courseTitle={course.title}
+        moduleTitle={module.title}
+        lesson={lesson}
+        content={interactive}
+        theme={wineThemeForCourse(course.id)}
+        nextHref={nxt ? `/learn/${course.slug}/${nxt.slug}` : null}
+        examHref={isWineCourse(course.id) ? examHref(course.slug) : null}
+        isLastLesson={isLast}
+      />
+    );
+  }
+
   const serverProgress = user
     ? getProgress(user.id, lesson.id)
     : getProgress("usr_anon", lesson.id);
@@ -63,9 +91,7 @@ async function PlayerBody({ params }: Props) {
       courseTitle={course.title}
       moduleTitle={module.title}
       lesson={lesson}
-      nextHref={
-        nxt ? `/learn/${course.slug}/${nxt.slug}` : null
-      }
+      nextHref={nxt ? `/learn/${course.slug}/${nxt.slug}` : null}
       resumeHint={
         serverProgress
           ? {

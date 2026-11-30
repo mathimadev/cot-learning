@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma";
 import { DEMO_COURSES } from "@/lib/demo-data";
 import { ensureDemoCoursesInDb } from "@/lib/ensure-demo-courses";
 import { getCourseLearningStatus } from "@/lib/course-status";
+import { isWineCourse } from "@/lib/wine-courses";
+import { hasPassedExam } from "@/lib/exam-store";
 
 export type DiplomaView = {
   id: string;
@@ -85,6 +87,8 @@ export async function maybeIssueCertificate(
 ): Promise<DiplomaView | null> {
   if (!userId || userId === "usr_anon") return null;
   if (getCourseLearningStatus(userId, courseId) !== "COMPLETED") return null;
+  // Wine interactive courses: diploma only after exam pass (≥70%)
+  if (isWineCourse(courseId) && !hasPassedExam(userId, courseId)) return null;
 
   const existing = await prisma.certificate.findUnique({
     where: { userId_courseId: { userId, courseId } },
