@@ -6,6 +6,7 @@ import {
   listProgressForUser,
   upsertProgress,
 } from "@/lib/progress-store";
+import { maybeIssueCertificate } from "@/lib/diplomas";
 
 const bodySchema = z.object({
   lessonId: z.string().min(1),
@@ -57,5 +58,21 @@ export async function POST(req: NextRequest) {
     ...parsed.data,
     completed: parsed.data.completed ?? parsed.data.progress >= 0.9,
   });
-  return NextResponse.json({ ok: true, record });
+
+  let diploma = null;
+  if (record.completed) {
+    diploma = await maybeIssueCertificate(userId, record.courseId);
+  }
+
+  return NextResponse.json({
+    ok: true,
+    record,
+    diploma: diploma
+      ? {
+          verificationCode: diploma.verificationCode,
+          courseTitle: diploma.courseTitle,
+          issuedName: diploma.issuedName,
+        }
+      : null,
+  });
 }

@@ -52,6 +52,7 @@ export function LessonPlayer({
     (resumeHint?.progress ?? 0) >= 0.9,
   );
   const [seekReady, setSeekReady] = useState(false);
+  const [diplomaNotice, setDiplomaNotice] = useState<string | null>(null);
   const lastFlush = useRef(0);
 
   const flush = useCallback(
@@ -64,7 +65,7 @@ export function LessonPlayer({
       };
       writeLocal(lesson.id, payload);
       try {
-        await fetch("/api/progress", {
+        const res = await fetch("/api/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -75,6 +76,14 @@ export function LessonPlayer({
             completed: done,
           }),
         });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            diploma?: { verificationCode: string; courseTitle: string } | null;
+          };
+          if (data.diploma?.verificationCode) {
+            setDiplomaNotice(data.diploma.courseTitle);
+          }
+        }
       } catch {
         // offline / demo — localStorage is enough
       }
@@ -224,6 +233,18 @@ export function LessonPlayer({
           <code className="text-[var(--ink)]">/api/progress</code>
         </p>
       </div>
+
+      {diplomaNotice ? (
+        <p
+          className="mt-6 rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--ink)]"
+          role="status"
+        >
+          Diploma emitido para «{diplomaNotice}».{" "}
+          <Link href="/diplomas" className="font-semibold text-[var(--accent)] hover:underline">
+            Ver mis diplomas
+          </Link>
+        </p>
+      ) : null}
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
