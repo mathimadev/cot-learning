@@ -1,0 +1,285 @@
+// COT Learning — domain sketch (MVP without payments)
+// Payments / live streaming deferred. Subscription is a stub for future E2.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Prisma pinned to 6.x for Auth.js adapter compatibility and classic
+// DATABASE_URL-in-schema setup. Upgrade to Prisma 7+ (config + adapters) later.
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum LessonContentType {
+  VIDEO
+  H5P
+  SCORM
+  MODEL3D
+  PDF
+  QUIZ
+  CUSTOM
+}
+
+enum EnrollmentStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+/// Placeholder for future billing — not wired to Stripe/Mercado Pago yet.
+enum SubscriptionStatus {
+  NONE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+model User {
+  id               String    @id @default(cuid())
+  googleSub        String?   @unique @map("google_sub")
+  name             String?
+  email            String    @unique
+  emailVerified    DateTime? @map("email_verified")
+  image            String?
+  /// Editable name printed on diplomas (AUTH-05).
+  certificateName  String?   @map("certificate_name")
+  certificateEdits Int       @default(0) @map("certificate_edits")
+  role             Role      @default(STUDENT)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  accounts      Account[]
+  sessions      Session[]
+  coursesTaught Course[]         @relation("InstructorCourses")
+  enrollments   Enrollment[]
+  progress      LessonProgress[]
+  wishlist      WishlistItem[]
+  favorites     Favorite[]
+  certificates  Certificate[]
+  subscription  Subscription?
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  slug         String       @unique
+  description  String?      @db.Text
+  status       CourseStatus @default(DRAFT)
+  level        CourseLevel  @default(BEGINNER)
+  category     String?
+  durationMin  Int?         @map("duration_min")
+  thumbnailUrl String?      @map("thumbnail_url")
+  version      Int          @default(1)
+  instructorId String?      @map("instructor_id")
+  publishedAt  DateTime?    @map("published_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  instructor   User?          @relation("InstructorCourses", fields: [instructorId], references: [id])
+  modules      Module[]
+  enrollments  Enrollment[]
+  wishlist     WishlistItem[]
+  favorites    Favorite[]
+  certificates Certificate[]
+
+  @@index([status, category])
+  @@map("courses")
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  courseId  String   @map("course_id")
+  title     String
+  order     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, order])
+  @@map("modules")
+}
+
+model Lesson {
+  id             String            @id @default(cuid())
+  moduleId       String            @map("module_id")
+  title          String
+  order          Int
+  contentType    LessonContentType @default(VIDEO) @map("content_type")
+  /// Provider-specific ref (Mux asset id, URL, package path, etc.)
+  contentRef     String?           @map("content_ref")
+  /// Completion rule JSON evaluated server-side (PLY-04).
+  completionRule Json?             @map("completion_rule")
+  isPreview      Boolean           @default(false) @map("is_preview")
+  durationSec    Int?              @map("duration_sec")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@unique([moduleId, order])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String           @map("user_id")
+  courseId    String           @map("course_id")
+  status      EnrollmentStatus @default(NOT_STARTED)
+  progressPct Float            @default(0) @map("progress_pct")
+  startedAt   DateTime?        @map("started_at")
+  completedAt DateTime?        @map("completed_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  lessonId    String   @map("lesson_id")
+  progress    Float    @default(0)
+  /// Resume position (seconds, page, scene id as JSON-compatible number/string stored as float when numeric).
+  position    Float?
+  completed   Boolean  @default(false)
+  timeSpentSec Int     @default(0) @map("time_spent_sec")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  courseId  String   @map("course_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("wishlist_items")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  courseId  String   @map("course_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("favorites")
+}
+
+model Certificate {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  courseId         String    @map("course_id")
+  verificationCode String    @unique @map("verification_code")
+  issuedName       String    @map("issued_name")
+  pdfUrl           String?   @map("pdf_url")
+  issuedAt         DateTime  @default(now()) @map("issued_at")
+  revokedAt        DateTime? @map("revoked_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("certificates")
+}
+
+/// Stub only — provider ids / webhooks come with Epic E2 (payments last).
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String             @unique @map("user_id")
+  status               SubscriptionStatus @default(NONE)
+  provider             String?
+  providerSubId        String?            @unique @map("provider_sub_id")
+  currentPeriodEnd     DateTime?          @map("current_period_end")
+  cancelAtPeriodEnd    Boolean            @default(false) @map("cancel_at_period_end")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}

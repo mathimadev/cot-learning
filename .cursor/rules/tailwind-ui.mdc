@@ -1,0 +1,20 @@
+---
+description: Tailwind and UI composition guidelines for learner-facing and backoffice UI
+globs: **/*.{tsx,css}
+alwaysApply: false
+---
+# Tailwind + UI
+
+## Styling
+- Tailwind utility classes for layout/spacing/color; avoid one-off CSS modules unless needed for complex animation
+- Mobile-first responsive classes (`sm:` / `md:` / `lg:`)
+- Define design tokens as CSS variables early (brand colors, radii, fonts) — avoid purple-gradient AI defaults
+- Prefer accessible contrast; visible focus rings; label every form control
+
+## Composition
+- One job per section; keep learner catalog/player chrome uncluttered
+- Cards only when they group an interactive unit; avoid card-soup dashboards on marketing surfaces
+- Reuse shared primitives in `components/ui` once introduced (e.g. shadcn/Radix) instead of reinventing
+
+## i18n-ready
+- Keep user-visible strings easy to extract later; no hardcoded role names in multiple places — use shared constants

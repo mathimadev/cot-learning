@@ -1,0 +1,13 @@
+---
+description: Vitest unit tests and Playwright e2e expectations
+globs: **/*.{test,spec}.{ts,tsx}, **/e2e/**/*.{ts,tsx}, **/tests/**/*.{ts,tsx}
+alwaysApply: false
+---
+# Testing
+
+- Unit/integration: Vitest (+ Testing Library for React)
+- E2E: Playwright against the Next.js app
+- Prefer testing domain logic (`lib/learning`, entitlement stub, progress aggregation) over trivial UI chrome
+- Mock Prisma / network at boundaries; do not hit real Google OAuth in unit tests
+- Colocate `*.test.ts` with source or under `__tests__/` — match repo convention once set
+- Keep 3–7 focused cases per module: happy path, edge, authz failure

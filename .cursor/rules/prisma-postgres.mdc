@@ -1,0 +1,28 @@
+---
+description: Prisma + PostgreSQL schema, migrations, and query safety
+globs: prisma/**/*, **/*.{prisma,sql}, lib/db/**/*.{ts,tsx}
+alwaysApply: false
+---
+# Prisma + PostgreSQL
+
+Patterns distilled from awesome-cursorrules `postgresql.mdc` + COT stack defaults.
+
+## Schema
+- PostgreSQL only for MVP transactional data
+- `TIMESTAMPTZ` via Prisma `DateTime` (store UTC)
+- Prefer `cuid`/`uuid` for public IDs; explicit `onDelete` on relations
+- Map DB snake_case with `@map` / `@@map` when helpful; keep TS field names camelCase
+- Index FKs and common filters (`userId`, `courseId`, `slug`)
+
+## Workflow
+- Change schema in `schema.prisma` → `prisma migrate dev` for local; never hand-edit applied migrations casually
+- Use a single Prisma client singleton (`lib/db/prisma.ts`) — no new `PrismaClient()` per request in prod
+- Prefer transactions for multi-step writes (enrollment + progress seed, diploma issue, etc.)
+
+## Queries
+- Select only needed fields for list endpoints
+- No raw SQL string interpolation; use Prisma or tagged parameters
+- Paginate list queries; never return unbounded lesson-event dumps to the client
+
+## Domain sketch (evolve, don't overbuild)
+User, Account/Session (Auth.js), Course, Module, Lesson, ProgressEvent, Enrollment/EntitlementStub, Wishlist, Favorite, Diploma, LiveEvent (later)

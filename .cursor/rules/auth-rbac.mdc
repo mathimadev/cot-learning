@@ -1,0 +1,22 @@
+---
+description: Auth.js Google login and app-managed RBAC
+globs: **/auth/**/*.{ts,tsx}, **/middleware.ts, app/api/auth/**/*
+alwaysApply: false
+---
+# Auth.js + RBAC
+
+## Auth
+- Auth.js (NextAuth v5) with **Google provider only** for MVP
+- Persist users/sessions with Prisma adapter
+- Use `auth()` on the server; never trust client-only role claims
+- Protect server mutations with explicit session + role checks
+
+## Roles
+- `STUDENT` | `INSTRUCTOR` | `ADMIN` stored on `User.role` (or equivalent)
+- Visitor = unauthenticated; can browse public catalog / public lives
+- Entitlement stub: if authenticated (or `DEV_FULL_ACCESS`), allow course content — **no Stripe**
+
+## Patterns
+- Middleware for coarse route gates; fine-grained checks in Server Actions / loaders
+- Diploma display name is editable separately from Google profile name (AUTH-05)
+- Do not implement account deletion/export until scheduled; leave clear TODOs if touching related surfaces

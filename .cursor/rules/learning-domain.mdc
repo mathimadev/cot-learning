@@ -1,0 +1,27 @@
+---
+description: Course catalog, player, progress tracking, and diploma domain rules
+globs: lib/learning/**/*.{ts,tsx}, app/**/{course,courses,player,progress,diploma,wishlist}/**/*.{ts,tsx}
+alwaysApply: false
+---
+# Learning domain
+
+## Catalog & content
+- Course → Module → Lesson hierarchy
+- Lessons are multiformat later (video first); keep a content-type field and a provider-agnostic media ref
+- Public catalog pages must work for visitors; content bodies require auth + entitlement stub
+
+## Progress
+- Unified tracking events: at least `started`, `progressed` (position/%), `completed`
+- Persist progress so learners can resume across devices
+- Idempotent event writes; aggregate to per-lesson and per-course summaries
+
+## Wishlist / favorites
+- Per-user; do not couple to payment state
+
+## Diplomas
+- Issued when course completion rules are met
+- Verifiable public page by code/ID; PDF generation is a skill-driven workflow
+- Printable name comes from editable diploma name field
+
+## Lives
+- Defer deep live implementation; keep schema hooks optional until scheduled

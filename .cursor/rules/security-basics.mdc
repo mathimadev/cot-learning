@@ -1,0 +1,15 @@
+---
+description: Baseline app security for secrets, authz, and input handling
+globs: **/*.{ts,tsx,js,jsx}
+alwaysApply: false
+---
+# Security basics
+
+Lean subset of DevSecOps guidance from awesome-cursorrules — actionable for this MVP.
+
+- Secrets only in env / secret store; never commit `.env*` with real values
+- Do not log tokens, cookies, or PII beyond what support needs
+- Validate/sanitize all external input; parameterized DB access via Prisma
+- Authorize every mutation (session + role + resource ownership where relevant)
+- Prefer Auth.js session cookies over inventing custom JWTs
+- Dependency adds should be intentional and minimal

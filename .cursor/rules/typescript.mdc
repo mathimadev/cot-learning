@@ -1,0 +1,23 @@
+---
+description: TypeScript style and safety conventions for COT Learning
+globs: **/*.{ts,tsx}
+alwaysApply: false
+---
+# TypeScript
+
+## Style
+- TypeScript everywhere for app code; no plain JS modules in `app/` / `lib/`
+- Prefer `type` for unions/aliases; `interface` for object shapes extended by consumers is fine
+- Prefer named exports; kebab-case directories; PascalCase components
+- Descriptive booleans: `isLoading`, `hasAccess`, `canEdit`
+- Early returns and guard clauses; keep the happy path last
+
+## Safety
+- Avoid `any`; use `unknown` + narrowing when needed
+- Model expected failures as result values in Server Actions; throw only for unexpected errors
+- Validate external input (forms, query params, webhooks) with Zod at the boundary
+- Keep Prisma types as the source of truth for persisted models; map to DTOs at API edges
+
+## Do not
+- Silence errors with `@ts-ignore` / blanket `eslint-disable`
+- Export default React components unless a framework file requires it (`page.tsx` default export is fine)
