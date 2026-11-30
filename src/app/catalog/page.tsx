@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { listPublishedCourses } from "@/lib/catalog";
 import { canAccessCatalog, entitlementLabel } from "@/lib/entitlement";
 import { getAppUser } from "@/lib/session";
+import { getMembershipMap } from "@/lib/lists";
 import { CatalogBrowser } from "@/components/catalog-browser";
 
 export const metadata = {
@@ -17,6 +18,22 @@ async function CatalogBody() {
     : null;
   const unlocked = canAccessCatalog(entitlementUser);
   const courses = await listPublishedCourses();
+  const membershipMap = user
+    ? await getMembershipMap(
+        user.id,
+        courses.map((c) => c.id),
+      )
+    : new Map();
+  const membership: Record<
+    string,
+    { inWishlist: boolean; inFavorites: boolean }
+  > = {};
+  for (const c of courses) {
+    membership[c.id] = membershipMap.get(c.id) ?? {
+      inWishlist: false,
+      inFavorites: false,
+    };
+  }
 
   return (
     <>
@@ -31,10 +48,15 @@ async function CatalogBody() {
           </span>
           {unlocked
             ? " — puedes abrir lecciones."
-            : " — usa sesión demo o DEV_FULL_ACCESS."}
+            : " — inicia sesión o DEV_FULL_ACCESS."}
         </p>
       </header>
-      <CatalogBrowser courses={courses} unlocked={unlocked} />
+      <CatalogBrowser
+        courses={courses}
+        unlocked={unlocked}
+        signedIn={Boolean(user)}
+        membership={membership}
+      />
     </>
   );
 }

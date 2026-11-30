@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { getAppUser } from "@/lib/session";
 import { AuthControls } from "@/components/auth-controls";
+import { PendingListIntentRunner } from "@/components/pending-list-intent";
 
 export async function SiteHeader() {
   const user = await getAppUser();
 
   return (
     <header className="border-b border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-md">
+      <PendingListIntentRunner signedIn={Boolean(user)} />
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
@@ -14,12 +16,24 @@ export async function SiteHeader() {
         >
           COT Learning
         </Link>
-        <nav className="flex items-center gap-5 text-sm text-[var(--muted)]">
+        <nav className="flex items-center gap-4 text-sm text-[var(--muted)] sm:gap-5">
           <Link
             href="/catalog"
             className="hover:text-[var(--ink)] transition-colors"
           >
             Catálogo
+          </Link>
+          <Link
+            href="/wishlist"
+            className="hidden hover:text-[var(--ink)] transition-colors sm:inline"
+          >
+            Wishlist
+          </Link>
+          <Link
+            href="/favorites"
+            className="hidden hover:text-[var(--ink)] transition-colors sm:inline"
+          >
+            Favoritos
           </Link>
           <Link
             href="/learning"
@@ -28,7 +42,7 @@ export async function SiteHeader() {
             Mi aprendizaje
           </Link>
           {user ? (
-            <span className="hidden text-[var(--ink)] sm:inline">
+            <span className="hidden text-[var(--ink)] md:inline">
               {user.name}
             </span>
           ) : null}

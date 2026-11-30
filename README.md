@@ -29,6 +29,8 @@ npm run dev
 
 Open `/login` to register. Registration creates a durable `User.id` (cuid) and signs you in via Auth.js JWT session.
 
+Wishlist / favorites (Epic E4): toggle from catalog or course detail (`POST/DELETE /api/me/wishlist|favorites/{courseId}`). Lists at `/wishlist` and `/favorites`. Demo course rows are upserted into SQLite so Prisma FKs resolve.
+
 ### SQLite vs Postgres
 
 | Env | Provider | `DATABASE_URL` |

@@ -12,6 +12,14 @@ export type AuthFormState = {
   error?: string;
 };
 
+/** Only allow same-origin relative paths (open-redirect safe). */
+function safeNextPath(raw: FormDataEntryValue | null): string {
+  if (typeof raw !== "string") return "/learning";
+  const next = raw.trim();
+  if (!next.startsWith("/") || next.startsWith("//")) return "/learning";
+  return next;
+}
+
 export async function registerUser(
   _prev: AuthFormState,
   formData: FormData,
@@ -43,11 +51,13 @@ export async function registerUser(
     },
   });
 
+  const redirectTo = safeNextPath(formData.get("next"));
+
   try {
     await signIn("credentials", {
       email,
       password: parsed.data.password,
-      redirectTo: "/learning",
+      redirectTo,
     });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -75,11 +85,13 @@ export async function loginUser(
     return { ok: false, error: first };
   }
 
+  const redirectTo = safeNextPath(formData.get("next"));
+
   try {
     await signIn("credentials", {
       email: parsed.data.email.toLowerCase(),
       password: parsed.data.password,
-      redirectTo: "/learning",
+      redirectTo,
     });
   } catch (err) {
     if (err instanceof AuthError) {
