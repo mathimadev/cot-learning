@@ -25,7 +25,11 @@ export const metadata: Metadata = {
     "Escuela digital con catálogo de cursos, progreso persistente y diplomas verificables.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="es-MX"

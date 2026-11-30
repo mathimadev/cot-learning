@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { listPublishedCourses } from "@/lib/catalog";
 import { canAccessCatalog, entitlementLabel } from "@/lib/entitlement";
-import { getAppUser } from "@/lib/mock-session";
+import { getAppUser } from "@/lib/session";
 import { CatalogBrowser } from "@/components/catalog-browser";
 
 export const metadata = {

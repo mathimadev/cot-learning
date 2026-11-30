@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { findLesson, nextLesson } from "@/lib/demo-data";
 import { canAccessCatalog } from "@/lib/entitlement";
-import { getAppUser } from "@/lib/mock-session";
+import { getAppUser } from "@/lib/session";
 import { getProgress } from "@/lib/progress-store";
 import { LessonPlayer } from "@/components/lesson-player";
 
@@ -39,13 +39,13 @@ async function PlayerBody({ params }: Props) {
           Lección bloqueada
         </h1>
         <p className="mt-3 text-[var(--muted)]">
-          Activa la sesión demo para ver el contenido completo.
+          Inicia sesión para ver el contenido completo.
         </p>
         <Link
           href="/login"
           className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
         >
-          Sesión demo
+          Entrar / registrarse
         </Link>
       </div>
     );

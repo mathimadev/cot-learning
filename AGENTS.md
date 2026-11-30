@@ -3,12 +3,12 @@
 Guidance for coding agents working in the COT Learning app repo.
 
 ## Product
-E-learning platform (digital school) for students, instructors, and admins. MVP focuses on Google auth, catalog, video lessons with progress tracking, wishlist/favorites, diplomas, and basic backoffice. **Payments/subscriptions are deferred.**
+E-learning platform (digital school) for students, instructors, and admins. MVP focuses on email/password auth, catalog, video lessons with progress tracking, wishlist/favorites, diplomas, and basic backoffice. **Payments/subscriptions are deferred.** Google OAuth is omitted until credentials are provided.
 
 ## Stack
 - Next.js App Router, React, TypeScript, Tailwind
-- PostgreSQL + Prisma
-- Auth.js (Google) + app RBAC
+- Prisma + SQLite (demo) / PostgreSQL (production target)
+- Auth.js credentials (email/password) + app RBAC
 - Entitlement stub (`DEV_FULL_ACCESS` or authenticated access)
 
 ## Where to look

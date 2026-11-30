@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getAppUser } from "@/lib/mock-session";
-import { MockSessionControls } from "@/components/mock-session-controls";
+import { getAppUser } from "@/lib/session";
+import { AuthControls } from "@/components/auth-controls";
 
 export async function SiteHeader() {
   const user = await getAppUser();
@@ -32,7 +32,7 @@ export async function SiteHeader() {
               {user.name}
             </span>
           ) : null}
-          <MockSessionControls active={Boolean(user)} />
+          <AuthControls signedIn={Boolean(user)} />
           {!user ? (
             <Link
               href="/login"

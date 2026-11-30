@@ -5,8 +5,8 @@ Escuela digital / plataforma e-learning (MVP en construcción).
 ## Stack
 
 - **Next.js** (App Router) + TypeScript + Tailwind
-- **Prisma 6** + PostgreSQL
-- **Auth.js** (NextAuth v5) + Google OAuth
+- **Prisma 6** + **SQLite** for local/demo (Postgres is the production target)
+- **Auth.js** (NextAuth v5) + **email/password** credentials (Google OAuth omitted)
 - Entitlement **stub** (sin Stripe / Mercado Pago por ahora)
 
 ## Docs
@@ -20,12 +20,23 @@ Payments (PRD Epic E2) are **deferred last**. Access uses `DEV_FULL_ACCESS` or a
 
 ```bash
 cp .env.example .env
-# Fill DATABASE_URL, AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET
+# Fill AUTH_SECRET (openssl rand -base64 32). DATABASE_URL defaults to file:./dev.db
 
 npm install
 npx prisma migrate dev --name init
 npm run dev
 ```
+
+Open `/login` to register. Registration creates a durable `User.id` (cuid) and signs you in via Auth.js JWT session.
+
+### SQLite vs Postgres
+
+| Env | Provider | `DATABASE_URL` |
+| --- | --- | --- |
+| Local / demo (current) | `sqlite` | `file:./dev.db` |
+| Production (later) | `postgresql` | `postgresql://…` |
+
+To switch to Postgres later: change `provider` in `prisma/schema.prisma`, set `DATABASE_URL`, and run a fresh migrate (or create a Postgres migration from this schema).
 
 ## Scripts
 
@@ -42,4 +53,4 @@ npm run dev
 
 ## Out of scope (this phase)
 
-Payments/subscriptions, live streaming, full tracking SDK, production video provider.
+Payments/subscriptions, live streaming, full tracking SDK, production video provider, Google OAuth.

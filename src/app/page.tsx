@@ -11,8 +11,8 @@ export default function HomePage() {
           COT Learning
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
-          Catálogo demo, player con progreso y sesión mock — sin pagos ni Google
-          OAuth todavía.
+          Catálogo demo, player con progreso y registro por correo — sin pagos
+          ni Google OAuth.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Link
@@ -25,7 +25,7 @@ export default function HomePage() {
             href="/login"
             className="inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white"
           >
-            Sesión demo
+            Entrar / registrarse
           </Link>
         </div>
       </section>

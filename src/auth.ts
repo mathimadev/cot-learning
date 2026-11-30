@@ -1,61 +1,69 @@
 import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import type { Adapter } from "next-auth/adapters";
+import Credentials from "next-auth/providers/credentials";
+import { credentialsSchema } from "@/lib/auth-schemas";
+import { verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Auth.js (NextAuth v5) + Google OAuth.
- * Env: AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, DATABASE_URL.
- * Without Google credentials, providers stay empty so the UI shell still builds.
+ * Auth.js (NextAuth v5) + email/password credentials.
+ * Google OAuth omitted until product asks to re-enable it.
+ * JWT sessions (required for Credentials provider).
  */
-const googleConfigured =
-  Boolean(process.env.AUTH_GOOGLE_ID) &&
-  Boolean(process.env.AUTH_GOOGLE_SECRET);
-
-const dbConfigured = Boolean(process.env.DATABASE_URL);
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: dbConfigured
-    ? (PrismaAdapter(prisma) as Adapter)
-    : undefined,
-  providers: googleConfigured
-    ? [
-        Google({
-          clientId: process.env.AUTH_GOOGLE_ID!,
-          clientSecret: process.env.AUTH_GOOGLE_SECRET!,
-          allowDangerousEmailAccountLinking: true,
-        }),
-      ]
-    : [],
-  // JWT until Postgres + adapter are always available in every environment.
-  session: { strategy: dbConfigured ? "database" : "jwt" },
+  providers: [
+    Credentials({
+      id: "credentials",
+      name: "Email y contraseña",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Contraseña", type: "password" },
+      },
+      async authorize(raw) {
+        const parsed = credentialsSchema.safeParse(raw);
+        if (!parsed.success) return null;
+
+        const email = parsed.data.email.toLowerCase();
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user?.passwordHash) return null;
+
+        const ok = await verifyPassword(
+          parsed.data.password,
+          user.passwordHash,
+        );
+        if (!ok) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+        };
+      },
+    }),
+  ],
+  session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
   },
   callbacks: {
     async jwt({ token, user }) {
-      if (user) {
+      if (user?.id) {
         token.sub = user.id;
-        token.role = "STUDENT";
+        const dbUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { role: true, certificateName: true },
+        });
+        token.role = dbUser?.role ?? "STUDENT";
+        token.certificateName = dbUser?.certificateName ?? null;
       }
       return token;
     },
-    async session({ session, user, token }) {
+    async session({ session, token }) {
       if (session.user) {
-        const id = user?.id ?? token.sub ?? "";
-        session.user.id = id;
-        if (dbConfigured && id) {
-          const dbUser = await prisma.user.findUnique({
-            where: { id },
-            select: { role: true, certificateName: true },
-          });
-          session.user.role = dbUser?.role ?? "STUDENT";
-          session.user.certificateName = dbUser?.certificateName ?? null;
-        } else {
-          session.user.role = (token.role as string) ?? "STUDENT";
-          session.user.certificateName = null;
-        }
+        session.user.id = token.sub ?? "";
+        session.user.role = (token.role as string) ?? "STUDENT";
+        session.user.certificateName =
+          (token.certificateName as string | null | undefined) ?? null;
       }
       return session;
     },

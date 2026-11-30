@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getDemoCourseDetail, flattenLessons } from "@/lib/catalog";
 import { canAccessCatalog } from "@/lib/entitlement";
-import { getAppUser } from "@/lib/mock-session";
+import { getAppUser } from "@/lib/session";
 import { listProgressForUser } from "@/lib/progress-store";
 
 type Props = {
@@ -77,14 +77,14 @@ async function CourseDetailBody({ params }: Props) {
         <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
           <p className="font-medium text-[var(--ink)]">Contenido bloqueado</p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Activa una sesión demo o{" "}
+            Inicia sesión o{" "}
             <code className="text-[var(--ink)]">DEV_FULL_ACCESS=true</code>.
           </p>
           <Link
             href="/login"
             className="mt-4 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
           >
-            Sesión demo
+            Entrar / registrarse
           </Link>
         </div>
       ) : null}
