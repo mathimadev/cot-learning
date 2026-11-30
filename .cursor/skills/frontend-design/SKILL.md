@@ -72,8 +72,7 @@ Keep the tone conversational: plain verbs, sentence case, no filler, with tone m
 
 ## COT Learning notes
 
-- Product: digital school for MX/LATAM — calm, trustworthy, content-first; not generic SaaS purple.
-- Primary surfaces: marketing/catalog, course player, progress, diplomas, instructor/admin backoffice.
-- Prefer distinctive typography + atmospheric backgrounds on marketing; denser utilitarian layout for backoffice.
-- Player chrome should stay minimal: content is the hero.
-- Respect Project/user frontend design rules already in Cursor (brand-first, no card soup, intentional motion).
+- Product: digital school for MX/LATAM — cinematic streaming shell for learner home/catalog; utilitarian for admin.
+- Palette (user brief): emphasis `#011936`, general `#465362`, blacks/grays/whites; purple PLAY CTA accent OK.
+- Surfaces: hero + poster carousels; nav = Catálogo | Mi aprendizaje | avatar; dark + light mode.
+- Prefer Spanish learner copy; keep player chrome minimal.

@@ -35,7 +35,7 @@ async function VerifyBody({ id }: { id: string }) {
         <p className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">
           Verificación
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+        <h1 className="mt-2 font-[family-name:var(--font-body)] text-3xl text-[var(--ink)]">
           Diploma no encontrado
         </h1>
         <p className="mt-4 text-[var(--muted)]">
@@ -59,7 +59,7 @@ async function VerifyBody({ id }: { id: string }) {
       <p className="text-sm font-medium uppercase tracking-wide text-[var(--muted)]">
         Verificación pública
       </p>
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+      <h1 className="mt-2 font-[family-name:var(--font-body)] text-3xl text-[var(--ink)]">
         {isRevoked ? "Diploma revocado" : "Diploma válido"}
       </h1>
       <p
@@ -77,7 +77,7 @@ async function VerifyBody({ id }: { id: string }) {
           <dt className="text-xs uppercase tracking-wide text-[var(--muted)]">
             Nombre
           </dt>
-          <dd className="mt-1 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+          <dd className="mt-1 font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
             {diploma.issuedName}
           </dd>
         </div>

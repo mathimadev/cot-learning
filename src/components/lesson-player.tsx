@@ -195,7 +195,7 @@ export function LessonPlayer({
         <span>{moduleTitle}</span>
       </nav>
 
-      <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">
+      <h1 className="font-[family-name:var(--font-body)] text-3xl tracking-tight text-[var(--ink)]">
         {lesson.title}
       </h1>
       <p className="mt-2 text-[var(--muted)]">{lesson.summary}</p>

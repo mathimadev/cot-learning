@@ -28,7 +28,7 @@ async function LoginBody({ searchParams }: Props) {
   if (user) {
     return (
       <>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-3xl tracking-tight text-[var(--ink)]">
           Ya estás dentro
         </h1>
         <p className="mt-3 text-[var(--muted)]">
@@ -55,7 +55,7 @@ async function LoginBody({ searchParams }: Props) {
 
   return (
     <>
-      <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">
+      <h1 className="font-[family-name:var(--font-body)] text-3xl tracking-tight text-[var(--ink)]">
         Entrar
       </h1>
       <p className="mt-3 text-[var(--muted)]">

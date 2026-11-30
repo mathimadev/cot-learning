@@ -23,7 +23,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           <p className="text-sm text-[var(--muted)]">
             Backoffice · {ROLE_LABELS[user.role as Role] ?? user.role}
           </p>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
+          <h1 className="font-[family-name:var(--font-body)] text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
             Panel
           </h1>
         </div>

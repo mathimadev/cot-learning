@@ -110,7 +110,7 @@ export function ListCourseBrowser({ courses, kind, signedIn }: Props) {
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
                 {course.category} · {course.learningStatusLabel}
               </p>
-              <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+              <h2 className="mt-2 font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
                 <Link
                   href={`/catalog/${course.slug}`}
                   className="hover:underline"

@@ -5,7 +5,8 @@ import { DEMO_COURSES, flattenLessons } from "@/lib/demo-data";
 import { getAppUser } from "@/lib/session";
 import { listProgressForUser } from "@/lib/progress-store";
 import { listCoursesForUser } from "@/lib/lists";
-import { ListCourseBrowser } from "@/components/list-course-browser";
+import { CourseRow } from "@/components/course-row";
+import { PosterCard } from "@/components/poster-card";
 
 export const metadata = {
   title: "Mi aprendizaje",
@@ -16,16 +17,17 @@ async function LearningBody() {
   const user = await getAppUser();
   if (!user) {
     return (
-      <div className="max-w-lg">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+      <div className="page-shell max-w-lg">
+        <h1 className="font-[family-name:var(--font-body)] text-3xl font-bold text-[var(--ink)]">
           Mi aprendizaje
         </h1>
         <p className="mt-3 text-[var(--muted)]">
-          Inicia sesión o crea una cuenta para ver tu progreso.
+          Inicia sesión o crea una cuenta para ver tu progreso, guardados y
+          completados.
         </p>
         <Link
           href="/login?next=%2Flearning"
-          className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="mt-6 inline-flex rounded-md bg-[var(--play)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--play-hover)]"
         >
           Entrar / registrarse
         </Link>
@@ -41,10 +43,23 @@ async function LearningBody() {
     byCourse.set(r.courseId, list);
   }
 
-  const cards = DEMO_COURSES.map((course) => {
+  type Card = {
+    slug: string;
+    title: string;
+    category: string;
+    level: string;
+    durationMin: number;
+    pct: number;
+    continueHref: string;
+  };
+
+  const inProgress: Card[] = [];
+  const completed: Card[] = [];
+
+  for (const course of DEMO_COURSES) {
     const lessons = flattenLessons(course);
     const prog = byCourse.get(course.id) ?? [];
-    if (prog.length === 0) return null;
+    if (prog.length === 0) continue;
     const done = new Set(prog.filter((p) => p.completed).map((p) => p.lessonId));
     const pct = Math.round((done.size / Math.max(lessons.length, 1)) * 100);
     const latest = [...prog].sort((a, b) =>
@@ -54,101 +69,104 @@ async function LearningBody() {
       lessons.find((l) => l.id === latest?.lessonId) ??
       lessons.find((l) => !done.has(l.id)) ??
       lessons[0];
-    return { course, pct, continueLes };
-  }).filter(Boolean);
+    const card: Card = {
+      slug: course.slug,
+      title: course.title,
+      category: course.category,
+      level: course.level,
+      durationMin: course.durationMin,
+      pct,
+      continueHref: continueLes
+        ? `/learn/${course.slug}/${continueLes.slug}`
+        : `/catalog/${course.slug}`,
+    };
+    if (pct >= 100) completed.push(card);
+    else inProgress.push(card);
+  }
 
-  const favorites = await listCoursesForUser("favorites", user.id);
   const wishlist = await listCoursesForUser("wishlist", user.id);
+  const favorites = await listCoursesForUser("favorites", user.id);
+  const savedMap = new Map<
+    string,
+    { slug: string; title: string; category: string; level: string; durationMin: number }
+  >();
+  for (const c of [...wishlist, ...favorites]) {
+    savedMap.set(c.slug, {
+      slug: c.slug,
+      title: c.title,
+      category: c.category,
+      level: c.level,
+      durationMin: c.durationMin,
+    });
+  }
+  const saved = [...savedMap.values()];
 
   return (
-    <>
-      <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
-        Mi aprendizaje
-      </h1>
-      <p className="mt-2 text-[var(--muted)]">
-        Hola, {user.name}. Progreso en memoria del servidor + localStorage.
-      </p>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        <Link href="/wishlist" className="text-[var(--accent)] hover:underline">
-          Wishlist ({wishlist.length})
-        </Link>
-        {" · "}
-        <Link href="/favorites" className="text-[var(--accent)] hover:underline">
-          Favoritos ({favorites.length})
-        </Link>
-        {" · "}
-        <Link href="/diplomas" className="text-[var(--accent)] hover:underline">
-          Diplomas
-        </Link>
-      </p>
-
-      {cards.length === 0 ? (
-        <p className="mt-8 text-[var(--muted)]">
-          Aún no hay avance.{" "}
-          <Link href="/catalog" className="text-[var(--accent)] hover:underline">
-            Explora el catálogo
-          </Link>
-          .
+    <div className="stream-page pb-12">
+      <div className="page-shell pb-2">
+        <h1 className="font-[family-name:var(--font-body)] text-3xl font-bold text-[var(--ink)]">
+          Mi aprendizaje
+        </h1>
+        <p className="mt-2 text-[var(--muted)]">
+          Hola, {user.name}. En curso, guardados para después y completados.
         </p>
-      ) : (
-        <ul className="mt-10 space-y-6">
-          {cards.map((card) => {
-            if (!card) return null;
-            const { course, pct, continueLes } = card;
-            return (
-              <li
-                key={course.id}
-                className="border-t border-[var(--border)] pt-5"
-              >
-                <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
-                  {course.title}
-                </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">{pct}% completado</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-                  <div
-                    className="h-full bg-[var(--accent)]"
-                    style={{ width: `${pct}%` }}
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          <Link href="/diplomas" className="text-[var(--play)] hover:underline">
+            Diplomas
+          </Link>
+        </p>
+      </div>
+
+      <div className="stream-rows !mt-0">
+        <section className="stream-row">
+          <div className="stream-row-head">
+            <h2 className="stream-row-title">En curso</h2>
+          </div>
+          {inProgress.length === 0 ? (
+            <p className="px-5 text-sm text-[var(--muted)] sm:px-7">
+              Aún no hay avance.{" "}
+              <Link href="/catalog" className="text-[var(--play)] hover:underline">
+                Explora el catálogo
+              </Link>
+              .
+            </p>
+          ) : (
+            <div className="stream-rail" role="list">
+              {inProgress.map((card, i) => (
+                <div key={card.slug} role="listitem" className="w-[8.75rem] shrink-0 sm:w-[10.5rem] lg:w-[11.5rem]">
+                  <PosterCard
+                    course={card}
+                    index={i}
+                    href={card.continueHref}
+                    subtitle={`${card.pct}% · continuar`}
                   />
                 </div>
-                {continueLes ? (
-                  <Link
-                    href={`/learn/${course.slug}/${continueLes.slug}`}
-                    className="mt-4 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
-                  >
-                    Continuar · {continueLes.title}
-                  </Link>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section className="mt-14">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
-          Favoritos
-        </h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Acceso rápido · ordena y filtra por estado.
-        </p>
-        <div className="mt-6">
-          <ListCourseBrowser
-            courses={favorites}
-            kind="favorites"
-            signedIn
-          />
-        </div>
-      </section>
-    </>
+        <CourseRow
+          title="Guardados para después"
+          courses={saved}
+          seeAllHref="/wishlist"
+          emptyHint="Agrega cursos a wishlist o favoritos desde el catálogo."
+        />
+
+        <CourseRow
+          title="Completados"
+          courses={completed}
+          emptyHint="Cuando termines un curso, aparecerá aquí."
+        />
+      </div>
+    </div>
   );
 }
 
 export default function LearningPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Suspense fallback={<p className="text-[var(--muted)]">Cargando…</p>}>
-        <LearningBody />
-      </Suspense>
-    </div>
+    <Suspense fallback={<p className="page-shell text-[var(--muted)]">Cargando…</p>}>
+      <LearningBody />
+    </Suspense>
   );
 }

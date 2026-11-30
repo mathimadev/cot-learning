@@ -27,7 +27,7 @@ async function UsersBody() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+        <h2 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
           Usuarios
         </h2>
         <p className="mt-1 text-sm text-[var(--muted)]">

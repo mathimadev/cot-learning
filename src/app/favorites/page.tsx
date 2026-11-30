@@ -16,7 +16,7 @@ async function FavoritesBody() {
   if (!user) {
     return (
       <div className="max-w-lg">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-3xl text-[var(--ink)]">
           Favoritos
         </h1>
         <p className="mt-3 text-[var(--muted)]">
@@ -37,7 +37,7 @@ async function FavoritesBody() {
   return (
     <>
       <header className="mb-10 max-w-2xl">
-        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-4xl tracking-tight text-[var(--ink)]">
           Favoritos
         </h1>
         <p className="mt-3 text-[var(--muted)]">

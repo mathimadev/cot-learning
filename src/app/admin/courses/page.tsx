@@ -33,7 +33,7 @@ async function CoursesBody() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
             {admin ? "Todos los cursos" : "Mis cursos"}
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
