@@ -68,7 +68,7 @@ async function CourseDetailBody({ params }: Props) {
         {course.category} · {course.level.toLowerCase()} · {course.instructor}
         {wine ? " · interactivo + examen" : ""}
       </p>
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)]">
+      <h1 className="mt-2 font-[family-name:var(--font-body)] text-4xl tracking-tight text-[var(--ink)]">
         {course.title}
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-[var(--muted)]">
@@ -139,7 +139,7 @@ async function CourseDetailBody({ params }: Props) {
       ) : null}
 
       <section className="mt-12">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+        <h2 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
           Temario
         </h2>
         <ol className="mt-6 space-y-8">

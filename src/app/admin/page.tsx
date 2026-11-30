@@ -24,7 +24,7 @@ async function AdminHomeBody() {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section className="border-t border-[var(--border)] pt-4">
-          <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
             Mis cursos
           </h2>
           <p className="mt-2 text-3xl font-semibold text-[var(--ink)]">
@@ -41,7 +41,7 @@ async function AdminHomeBody() {
         {admin ? (
           <>
             <section className="border-t border-[var(--border)] pt-4">
-              <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
                 Todos los cursos
               </h2>
               <p className="mt-2 text-3xl font-semibold text-[var(--ink)]">
@@ -55,7 +55,7 @@ async function AdminHomeBody() {
               </Link>
             </section>
             <section className="border-t border-[var(--border)] pt-4">
-              <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
                 Usuarios
               </h2>
               <p className="mt-2 text-3xl font-semibold text-[var(--ink)]">

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CatalogCourse } from "@/lib/catalog";
 import { DEMO_CATEGORIES, DEMO_LEVELS } from "@/lib/demo-data";
 import { CourseListActions } from "@/components/course-list-actions";
+import { PosterCard } from "@/components/poster-card";
 
 type Membership = { inWishlist: boolean; inFavorites: boolean };
 
@@ -83,37 +83,18 @@ export function CatalogBrowser({
 
       <p className="mb-6 text-sm text-[var(--muted)]">
         {filtered.length} curso{filtered.length === 1 ? "" : "s"}
+        {!unlocked ? " · algunos requieren acceso" : ""}
       </p>
 
-      <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((course) => {
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {filtered.map((course, i) => {
           const flags = membership[course.id] ?? {
             inWishlist: false,
             inFavorites: false,
           };
           return (
-            <li key={course.id} className="border-t border-[var(--border)] pt-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
-                {course.category} · {course.level.toLowerCase()}
-              </p>
-              <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
-                <Link
-                  href={`/catalog/${course.slug}`}
-                  className="hover:underline"
-                >
-                  {course.title}
-                </Link>
-              </h2>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">
-                {course.description}
-              </p>
-              <p className="mt-4 text-xs text-[var(--muted)]">
-                {course.durationMin} min
-                {course.lessonCount != null
-                  ? ` · ${course.lessonCount} lecciones`
-                  : ""}
-                {!unlocked ? " · requiere acceso" : ""}
-              </p>
+            <li key={course.id} className="min-w-0">
+              <PosterCard course={course} index={i} />
               <CourseListActions
                 courseId={course.id}
                 signedIn={signedIn}

@@ -43,7 +43,7 @@ async function ExamBody({ params }: Props) {
   if (!unlocked) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
-        <h1 className="font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
           Examen bloqueado
         </h1>
         <p className="mt-3 text-[var(--muted)]">

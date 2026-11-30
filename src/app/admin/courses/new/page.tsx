@@ -25,7 +25,7 @@ async function NewCourseBody() {
           </Link>
           {" / Nuevo"}
         </p>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+        <h2 className="mt-2 font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
           Crear curso
         </h2>
       </div>

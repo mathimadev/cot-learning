@@ -68,7 +68,7 @@ async function EditCourseBody({ courseId }: { courseId: string }) {
             </Link>
             {" / Editar"}
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl text-[var(--ink)]">
+          <h2 className="mt-2 font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
             {course.title}
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -89,7 +89,7 @@ async function EditCourseBody({ courseId }: { courseId: string }) {
       </div>
 
       <section>
-        <h3 className="mb-4 font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+        <h3 className="mb-4 font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
           Datos del curso
         </h3>
         <EditCourseForm course={course} isAdmin={admin} />
@@ -97,7 +97,7 @@ async function EditCourseBody({ courseId }: { courseId: string }) {
 
       <section className="space-y-6 border-t border-[var(--border)] pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+          <h3 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
             Módulos y lecciones
           </h3>
           <CreateModuleForm courseId={course.id} />

@@ -1,34 +1,138 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { listPublishedCourses, findCourse, flattenLessons } from "@/lib/catalog";
+import { getAppUser } from "@/lib/session";
+import { listCoursesForUser } from "@/lib/lists";
+import { listProgressForUser } from "@/lib/progress-store";
+import { DEMO_COURSES } from "@/lib/demo-data";
+import { canAccessCatalog } from "@/lib/entitlement";
+import { HeroBanner } from "@/components/hero-banner";
+import { CourseRow } from "@/components/course-row";
+
+async function HomeBody() {
+  await connection();
+  const user = await getAppUser();
+  const courses = await listPublishedCourses();
+  const featured =
+    courses.find((c) => c.slug === "aragon-vinos") ?? courses[0];
+
+  const wine = courses.filter((c) => c.category === "Enología");
+  const demos = courses.filter((c) => c.category !== "Enología");
+
+  let myList = user ? await listCoursesForUser("wishlist", user.id) : [];
+  if (myList.length === 0 && user) {
+    myList = await listCoursesForUser("favorites", user.id);
+  }
+
+  const progressRows = user ? listProgressForUser(user.id) : [];
+  const byCourse = new Map<string, typeof progressRows>();
+  for (const r of progressRows) {
+    const list = byCourse.get(r.courseId) ?? [];
+    list.push(r);
+    byCourse.set(r.courseId, list);
+  }
+
+  const continueWatching = DEMO_COURSES.filter((course) => {
+    const prog = byCourse.get(course.id);
+    if (!prog || prog.length === 0) return false;
+    const lessons = flattenLessons(course);
+    const done = new Set(
+      prog.filter((p) => p.completed).map((p) => p.lessonId),
+    );
+    return done.size < lessons.length;
+  }).map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    category: c.category,
+    level: c.level,
+    durationMin: c.durationMin,
+  }));
+
+  const unlocked = canAccessCatalog(
+    user ? { id: user.id, role: user.role } : null,
+  );
+
+  let playHref = featured ? `/catalog/${featured.slug}` : "/catalog";
+  if (featured && unlocked) {
+    const detail = findCourse(featured.slug);
+    const first = detail ? flattenLessons(detail)[0] : null;
+    if (first) {
+      playHref = `/learn/${featured.slug}/${first.slug}`;
+    }
+  }
+
+  return (
+    <div className="stream-page">
+      {featured ? (
+        <HeroBanner
+          course={{
+            slug: featured.slug,
+            title: featured.title,
+            description: featured.description,
+            category: featured.category,
+            level: featured.level,
+            durationMin: featured.durationMin,
+            instructor: featured.instructor,
+            lessonCount: featured.lessonCount,
+            playHref,
+          }}
+        />
+      ) : null}
+
+      <div className="stream-rows">
+        <CourseRow
+          title="Mi lista"
+          courses={myList.map((c) => ({
+            slug: c.slug,
+            title: c.title,
+            category: c.category,
+            level: c.level,
+            durationMin: c.durationMin,
+          }))}
+          seeAllHref="/learning"
+          emptyHint={
+            user
+              ? "Guarda cursos en wishlist o favoritos para verlos aquí."
+              : "Inicia sesión para armar tu lista."
+          }
+        />
+
+        {continueWatching.length > 0 ? (
+          <CourseRow
+            title="Continuar viendo"
+            courses={continueWatching}
+            seeAllHref="/learning"
+          />
+        ) : null}
+
+        <CourseRow
+          title="Enología"
+          courses={wine}
+          seeAllHref="/catalog"
+        />
+
+        <CourseRow
+          title="Destacados"
+          courses={demos}
+          seeAllHref="/catalog"
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
-    <div className="relative overflow-hidden">
-      <section className="mx-auto flex min-h-[calc(100vh-8.5rem)] max-w-6xl flex-col justify-center px-4 py-16 sm:px-6">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.2em] text-[var(--accent)]">
-          Escuela digital
-        </p>
-        <h1 className="max-w-3xl font-[family-name:var(--font-display)] text-5xl leading-[1.05] tracking-tight text-[var(--ink)] sm:text-6xl md:text-7xl">
-          COT Learning
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
-          Catálogo demo, player con progreso y registro por correo — sin pagos
-          ni Google OAuth.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            href="/catalog"
-            className="inline-flex items-center justify-center rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
-          >
-            Ver catálogo
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white"
-          >
-            Entrar / registrarse
-          </Link>
+    <Suspense
+      fallback={
+        <div className="stream-hero">
+          <div className="stream-hero-content">
+            <p className="text-[var(--muted)]">Cargando…</p>
+          </div>
         </div>
-      </section>
-    </div>
+      }
+    >
+      <HomeBody />
+    </Suspense>
   );
 }

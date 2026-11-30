@@ -28,7 +28,7 @@ async function DiplomasBody() {
   if (!user) {
     return (
       <div className="max-w-lg">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-3xl text-[var(--ink)]">
           Mis diplomas
         </h1>
         <p className="mt-3 text-[var(--muted)]">
@@ -53,7 +53,7 @@ async function DiplomasBody() {
   return (
     <>
       <header className="mb-10 max-w-2xl">
-        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)]">
+        <h1 className="font-[family-name:var(--font-body)] text-4xl tracking-tight text-[var(--ink)]">
           Mis diplomas
         </h1>
         <p className="mt-3 text-[var(--muted)]">
@@ -71,7 +71,7 @@ async function DiplomasBody() {
       </header>
 
       <section className="mb-12 border-t border-[var(--border)] pt-8">
-        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+        <h2 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
           Nombre para diplomas nuevos
         </h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
@@ -100,7 +100,7 @@ async function DiplomasBody() {
               key={d.id}
               className="border-t border-[var(--border)] pt-6"
             >
-              <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-body)] text-xl text-[var(--ink)]">
                 {d.courseTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--muted)]">

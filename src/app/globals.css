@@ -1,34 +1,524 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f3efe6;
-  --foreground: #1c1914;
-  --ink: #1c1914;
-  --muted: #5c564c;
-  --surface: #fffdf8;
-  --border: #d9d0c0;
-  --accent: #0f6b5c;
-  --accent-soft: #d7efe9;
-  --hero-glow: #c8b48a;
+/* COT Streaming shell — palette from brief */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #05070a;
+  --foreground: #f2f4f6;
+  --ink: #f2f4f6;
+  --muted: #9aa5b1;
+  --surface: #0c1219;
+  --surface-2: #121a24;
+  --border: #243040;
+  --emphasis: #011936;
+  --general: #465362;
+  --play: #7c3aed;
+  --play-hover: #8b5cf6;
+  --accent: #7c3aed;
+  --accent-soft: color-mix(in oklab, #7c3aed 22%, transparent);
+  --row-bg: color-mix(in oklab, #011936 72%, transparent);
+  --hero-scrim: linear-gradient(
+    90deg,
+    rgba(5, 7, 10, 0.92) 0%,
+    rgba(5, 7, 10, 0.55) 42%,
+    rgba(5, 7, 10, 0.15) 70%,
+    transparent 100%
+  );
+  --hero-bottom: linear-gradient(
+    180deg,
+    transparent 40%,
+    rgba(5, 7, 10, 0.85) 78%,
+    var(--background) 100%
+  );
+  --header-bg: color-mix(in oklab, #05070a 78%, transparent);
+  --poster-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --focus-ring: #a78bfa;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #e8edf2;
+  --foreground: #011936;
+  --ink: #011936;
+  --muted: #465362;
+  --surface: #ffffff;
+  --surface-2: #f4f7fa;
+  --border: #c5ced8;
+  --emphasis: #011936;
+  --general: #465362;
+  --play: #6d28d9;
+  --play-hover: #7c3aed;
+  --accent: #6d28d9;
+  --accent-soft: color-mix(in oklab, #6d28d9 14%, transparent);
+  --row-bg: color-mix(in oklab, #011936 8%, #ffffff);
+  --hero-scrim: linear-gradient(
+    90deg,
+    rgba(232, 237, 242, 0.95) 0%,
+    rgba(232, 237, 242, 0.62) 45%,
+    rgba(232, 237, 242, 0.18) 72%,
+    transparent 100%
+  );
+  --hero-bottom: linear-gradient(
+    180deg,
+    transparent 35%,
+    rgba(232, 237, 242, 0.88) 78%,
+    var(--background) 100%
+  );
+  --header-bg: color-mix(in oklab, #e8edf2 82%, transparent);
+  --poster-shadow: 0 14px 28px rgba(1, 25, 54, 0.18);
+  --focus-ring: #6d28d9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+  --font-logo: var(--font-logo);
+  --font-body: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    radial-gradient(ellipse 80% 50% at 10% -10%, color-mix(in oklab, var(--hero-glow) 35%, transparent), transparent),
-    radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in oklab, var(--accent-soft) 80%, transparent), transparent),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  min-height: 100%;
 }
 
-/* —— Interactive wine lesson shell —— */
+::selection {
+  background: color-mix(in oklab, var(--play) 45%, transparent);
+  color: #fff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Streaming rows */
+.stream-page {
+  padding-bottom: 4rem;
+}
+
+.stream-hero {
+  position: relative;
+  min-height: min(78vh, 42rem);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--emphasis);
+}
+
+.stream-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.stream-hero-art > * {
+  width: 100%;
+  height: 100%;
+}
+
+.stream-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--hero-scrim);
+  pointer-events: none;
+}
+
+.stream-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--hero-bottom);
+  pointer-events: none;
+}
+
+.stream-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 5.5rem 1.25rem 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .stream-hero-content {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.stream-hero-title {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  max-width: 14ch;
+  color: var(--ink);
+  margin: 0;
+}
+
+.stream-hero-meta {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.stream-hero-desc {
+  margin: 1rem 0 0;
+  max-width: 34rem;
+  color: color-mix(in oklab, var(--ink) 88%, var(--muted));
+  line-height: 1.55;
+  font-size: 1.02rem;
+}
+
+.stream-play {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.45rem;
+  border-radius: 0.35rem;
+  border: none;
+  background: var(--play);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 30px color-mix(in oklab, var(--play) 40%, transparent);
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.stream-play:hover {
+  background: var(--play-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px color-mix(in oklab, var(--play) 48%, transparent);
+}
+
+.stream-play-icon {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.45rem 0 0.45rem 0.75rem;
+  border-color: transparent transparent transparent #fff;
+}
+
+.stream-rows {
+  position: relative;
+  z-index: 3;
+  margin-top: -2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 0 0 2rem;
+}
+
+.stream-row {
+  background: var(--row-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-block: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  padding: 1.15rem 0 1.35rem;
+}
+
+.stream-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .stream-row-head {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.stream-row-title {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0;
+}
+
+.stream-row-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.stream-row-link:hover {
+  color: var(--ink);
+}
+
+.stream-rail {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.15rem 1.25rem 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--general) transparent;
+}
+
+@media (min-width: 640px) {
+  .stream-rail {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.stream-rail::-webkit-scrollbar {
+  height: 6px;
+}
+
+.stream-rail::-webkit-scrollbar-thumb {
+  background: var(--general);
+  border-radius: 999px;
+}
+
+.poster-card {
+  flex: 0 0 auto;
+  width: 8.75rem;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .poster-card {
+    width: 10.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .poster-card {
+    width: 11.5rem;
+  }
+}
+
+.poster-card:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.poster-frame {
+  aspect-ratio: 2 / 3;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  background: var(--emphasis);
+  box-shadow: var(--poster-shadow);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  position: relative;
+}
+
+.poster-frame > svg,
+.poster-frame > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.poster-meta {
+  margin-top: 0.55rem;
+}
+
+.poster-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-sub {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+}
+
+.site-header-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .site-header-inner {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.brand-mark {
+  font-family: var(--font-logo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.nav-links a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  color: var(--ink);
+}
+
+.icon-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  border-color: color-mix(in oklab, var(--play) 45%, var(--border));
+}
+
+.avatar-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 2px solid color-mix(in oklab, var(--play) 55%, var(--border));
+  background: linear-gradient(145deg, var(--emphasis), var(--general));
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.45rem);
+  min-width: 14rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  padding: 0.4rem;
+  z-index: 50;
+}
+
+.menu-panel a,
+.menu-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.35rem;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-panel a:hover,
+.menu-panel button:hover {
+  background: var(--accent-soft);
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 0.35rem 0.4rem;
+  background: var(--border);
+}
+
+.page-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+@media (min-width: 640px) {
+  .page-shell {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.35rem 1.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* —— Interactive wine lesson shell (preserved) —— */
 .wine-shell {
   --w-ink: #e9e6df;
   --w-muted: #a8a297;
@@ -101,7 +591,8 @@ body {
 }
 
 .wine-hero h1 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
   font-size: clamp(1.85rem, 4vw, 2.75rem);
   letter-spacing: -0.02em;
   margin: 0;
@@ -185,7 +676,8 @@ body {
 }
 
 .wine-section-head h2 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
   font-size: 1.45rem;
   margin: 0;
   line-height: 1.25;
@@ -446,7 +938,6 @@ body {
   font-weight: 600;
 }
 
-/* Motion accents on SVGs */
 .wine-sun {
   transform-origin: center;
   animation: wine-glow 4s ease-in-out infinite;
@@ -500,7 +991,6 @@ body {
   }
 }
 
-/* Exam */
 .wine-exam-form {
   display: grid;
   gap: 1.25rem;
@@ -564,7 +1054,8 @@ body {
 }
 
 .wine-exam-score {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
   font-size: 2.5rem;
   margin: 0 0 0.35rem;
 }
@@ -575,6 +1066,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .stream-play,
+  .poster-card,
   .wine-section,
   .wine-block,
   .wine-sun,
@@ -589,6 +1086,10 @@ body {
   .wine-btn {
     animation: none !important;
     transition: none !important;
+  }
+
+  .poster-card:hover {
+    transform: none;
   }
 
   .wine-section {
