@@ -12,8 +12,8 @@ type Props = {
 };
 
 /**
- * After login, complete a guest wishlist/favorite intent (US-4.1 CA2)
- * even if the user lands on a page without CourseListActions for that course.
+ * After login, complete a guest “mi lista” intent even if the user lands on a
+ * page without CourseListActions for that course.
  */
 export function PendingListIntentRunner({ signedIn }: Props) {
   const router = useRouter();
@@ -25,10 +25,7 @@ export function PendingListIntentRunner({ signedIn }: Props) {
     if (!intent) return;
     ran.current = true;
 
-    const path =
-      intent.kind === "wishlist"
-        ? `/api/me/wishlist/${encodeURIComponent(intent.courseId)}`
-        : `/api/me/favorites/${encodeURIComponent(intent.courseId)}`;
+    const path = `/api/me/wishlist/${encodeURIComponent(intent.courseId)}`;
 
     void (async () => {
       try {

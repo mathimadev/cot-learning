@@ -1,10 +1,10 @@
 /**
- * Client-side pending list intent for guests (US-4.1 CA2).
+ * Client-side pending list intent for guests.
  * Stored in sessionStorage before login; completed after return.
  */
 
 export type PendingListIntent = {
-  kind: "wishlist" | "favorites";
+  kind: "wishlist";
   courseId: string;
   returnTo: string;
 };
@@ -23,7 +23,7 @@ export function readPendingListIntent(): PendingListIntent | null {
   try {
     const parsed = JSON.parse(raw) as PendingListIntent;
     if (
-      (parsed.kind === "wishlist" || parsed.kind === "favorites") &&
+      parsed.kind === "wishlist" &&
       typeof parsed.courseId === "string" &&
       typeof parsed.returnTo === "string"
     ) {

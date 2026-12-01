@@ -6,7 +6,7 @@ import { CourseListActions } from "@/components/course-list-actions";
 import { PosterCard } from "@/components/poster-card";
 import { CATALOG_CATEGORY_ORDER } from "@/lib/catalog-categories";
 
-type Membership = { inWishlist: boolean; inFavorites: boolean };
+type Membership = { inWishlist: boolean };
 
 type Props = {
   courses: CatalogCourse[];
@@ -84,10 +84,7 @@ export function CatalogBrowser({
 
       <div className="stream-rail catalog-rail" role="tabpanel">
         {filtered.map((course, i) => {
-          const flags = membership[course.id] ?? {
-            inWishlist: false,
-            inFavorites: false,
-          };
+          const flags = membership[course.id] ?? { inWishlist: false };
           return (
             <div key={course.id} role="listitem" className="poster-slot">
               <PosterCard
@@ -100,17 +97,16 @@ export function CatalogBrowser({
                   comingSoon: course.comingSoon,
                 }}
                 index={i}
+                action={
+                  <CourseListActions
+                    courseId={course.id}
+                    signedIn={signedIn}
+                    initialInWishlist={flags.inWishlist}
+                    returnTo={`/catalog/${course.slug}`}
+                    compact
+                  />
+                }
               />
-              <div className="poster-actions">
-                <CourseListActions
-                  courseId={course.id}
-                  signedIn={signedIn}
-                  initialInWishlist={flags.inWishlist}
-                  initialInFavorites={flags.inFavorites}
-                  returnTo={`/catalog/${course.slug}`}
-                  compact
-                />
-              </div>
             </div>
           );
         })}

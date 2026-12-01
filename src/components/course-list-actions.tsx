@@ -2,28 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type MouseEvent } from "react";
 import { savePendingListIntent } from "@/lib/list-intent";
 
 type Props = {
   courseId: string;
   signedIn: boolean;
   initialInWishlist: boolean;
-  initialInFavorites: boolean;
   returnTo: string;
-  /** Compact buttons for catalog cards */
+  /** Compact “+” control for catalog posters */
   compact?: boolean;
 };
 
-async function toggleList(
-  kind: "wishlist" | "favorites",
+async function toggleWishlist(
   courseId: string,
   currentlyOn: boolean,
 ): Promise<boolean> {
-  const path =
-    kind === "wishlist"
-      ? `/api/me/wishlist/${encodeURIComponent(courseId)}`
-      : `/api/me/favorites/${encodeURIComponent(courseId)}`;
+  const path = `/api/me/wishlist/${encodeURIComponent(courseId)}`;
   const res = await fetch(path, { method: currentlyOn ? "DELETE" : "POST" });
   if (res.status === 401) return currentlyOn;
   if (!res.ok) throw new Error("list toggle failed");
@@ -34,54 +29,67 @@ function CourseListActionsInner({
   courseId,
   signedIn,
   initialInWishlist,
-  initialInFavorites,
   returnTo,
   compact = false,
 }: Props) {
   const router = useRouter();
   const [inWishlist, setInWishlist] = useState(initialInWishlist);
-  const [inFavorites, setInFavorites] = useState(initialInFavorites);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function requireAuth(kind: "wishlist" | "favorites") {
-    savePendingListIntent({ kind, courseId, returnTo });
+  function requireAuth() {
+    savePendingListIntent({ kind: "wishlist", courseId, returnTo });
     const next = encodeURIComponent(returnTo);
     router.push(`/login?next=${next}`);
   }
 
-  function onToggle(kind: "wishlist" | "favorites") {
+  function onToggle(e?: MouseEvent) {
+    e?.preventDefault();
+    e?.stopPropagation();
     setError(null);
     if (!signedIn) {
-      requireAuth(kind);
+      requireAuth();
       return;
     }
-    const current = kind === "wishlist" ? inWishlist : inFavorites;
-    // Optimistic
-    if (kind === "wishlist") setInWishlist(!current);
-    else setInFavorites(!current);
+    const current = inWishlist;
+    setInWishlist(!current);
 
     startTransition(async () => {
       try {
-        const next = await toggleList(kind, courseId, current);
-        if (kind === "wishlist") setInWishlist(next);
-        else setInFavorites(next);
+        const next = await toggleWishlist(courseId, current);
+        setInWishlist(next);
         router.refresh();
       } catch {
-        if (kind === "wishlist") setInWishlist(current);
-        else setInFavorites(current);
+        setInWishlist(current);
         setError("No se pudo actualizar. Intenta de nuevo.");
       }
     });
   }
 
-  const btn =
-    "rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm transition-colors hover:border-[var(--accent)] disabled:opacity-60";
-  const active = "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]";
-
-  if (!signedIn && compact) {
+  if (compact) {
+    const label = inWishlist ? "Quitar de mi lista" : "Agregar a mi lista";
     return (
-      <p className="mt-3 text-xs text-[var(--muted)]">
+      <button
+        type="button"
+        className={
+          inWishlist
+            ? "poster-add poster-add-on"
+            : "poster-add"
+        }
+        disabled={pending}
+        onClick={onToggle}
+        aria-pressed={inWishlist}
+        aria-label={label}
+        title="Agregar a mi lista"
+      >
+        <span aria-hidden>{inWishlist ? "✓" : "+"}</span>
+      </button>
+    );
+  }
+
+  if (!signedIn) {
+    return (
+      <p className="mt-6 text-sm text-[var(--muted)]">
         <Link
           href={`/login?next=${encodeURIComponent(returnTo)}`}
           className="text-[var(--accent)] hover:underline"
@@ -95,33 +103,27 @@ function CourseListActionsInner({
         >
           Inicia sesión
         </Link>{" "}
-        para guardar en wishlist o favoritos.
+        para agregar a mi lista.
       </p>
     );
   }
 
   return (
-    <div className={compact ? "mt-3" : "mt-6"}>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onToggle("wishlist")}
-          className={`${btn} ${inWishlist ? active : "text-[var(--muted)]"}`}
-          aria-pressed={inWishlist}
-        >
-          {inWishlist ? "En wishlist" : "Wishlist"}
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onToggle("favorites")}
-          className={`${btn} ${inFavorites ? active : "text-[var(--muted)]"}`}
-          aria-pressed={inFavorites}
-        >
-          {inFavorites ? "Favorito" : "Favoritos"}
-        </button>
-      </div>
+    <div className="mt-6">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => onToggle()}
+        className={`rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm transition-colors hover:border-[var(--accent)] disabled:opacity-60 ${
+          inWishlist
+            ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
+            : "text-[var(--muted)]"
+        }`}
+        aria-pressed={inWishlist}
+        title="Agregar a mi lista"
+      >
+        {inWishlist ? "En mi lista" : "+ Agregar a mi lista"}
+      </button>
       {error ? (
         <p className="mt-2 text-sm text-red-700" role="alert">
           {error}
@@ -133,6 +135,6 @@ function CourseListActionsInner({
 
 /** Remount when server membership changes after router.refresh(). */
 export function CourseListActions(props: Props) {
-  const key = `${props.courseId}:${props.initialInWishlist}:${props.initialInFavorites}`;
+  const key = `${props.courseId}:${props.initialInWishlist}`;
   return <CourseListActionsInner key={key} {...props} />;
 }

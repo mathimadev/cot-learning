@@ -24,14 +24,10 @@ async function CatalogBody() {
         courses.map((c) => c.id),
       )
     : new Map();
-  const membership: Record<
-    string,
-    { inWishlist: boolean; inFavorites: boolean }
-  > = {};
+  const membership: Record<string, { inWishlist: boolean }> = {};
   for (const c of courses) {
-    membership[c.id] = membershipMap.get(c.id) ?? {
-      inWishlist: false,
-      inFavorites: false,
+    membership[c.id] = {
+      inWishlist: membershipMap.get(c.id)?.inWishlist ?? false,
     };
   }
 

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { listPublishedCourses, findCourse, flattenLessons } from "@/lib/catalog";
 import { getAppUser } from "@/lib/session";
-import { listCoursesForUser } from "@/lib/lists";
+import { getMembershipMap, listCoursesForUser } from "@/lib/lists";
 import { listProgressForUser } from "@/lib/progress-store";
 import { DEMO_COURSES } from "@/lib/demo-data";
 import { canAccessCatalog } from "@/lib/entitlement";
@@ -18,10 +18,7 @@ async function HomeBody() {
   const featured =
     courses.find((c) => c.slug === FEATURED_COURSE_SLUG) ?? courses[0];
 
-  let myList = user ? await listCoursesForUser("wishlist", user.id) : [];
-  if (myList.length === 0 && user) {
-    myList = await listCoursesForUser("favorites", user.id);
-  }
+  const myList = user ? await listCoursesForUser("wishlist", user.id) : [];
 
   const progressRows = user ? listProgressForUser(user.id) : [];
   const byCourse = new Map<string, typeof progressRows>();
@@ -62,13 +59,22 @@ async function HomeBody() {
     }
   }
 
+  const membership = user
+    ? await getMembershipMap(
+        user.id,
+        courses.map((c) => c.id),
+      )
+    : new Map();
+
   const catalogCourses = courses.map((c) => ({
+    id: c.id,
     slug: c.slug,
     title: c.title,
     description: c.description,
     category: c.category,
     durationMin: c.durationMin,
     comingSoon: c.comingSoon,
+    inWishlist: membership.get(c.id)?.inWishlist ?? false,
   }));
 
   return (
@@ -99,10 +105,10 @@ async function HomeBody() {
             category: c.category,
             durationMin: c.durationMin,
           }))}
-          seeAllHref="/learning"
+          seeAllHref="/wishlist"
           emptyHint={
             user
-              ? "Guarda cursos en wishlist o favoritos para verlos aquí."
+              ? "Usa “+” en un curso para agregarlo a mi lista."
               : "Inicia sesión para armar tu lista."
           }
         />
@@ -115,7 +121,11 @@ async function HomeBody() {
           />
         ) : null}
 
-        <CategoryCatalog courses={catalogCourses} heading="Catálogo" />
+        <CategoryCatalog
+          courses={catalogCourses}
+          heading="Catálogo"
+          signedIn={Boolean(user)}
+        />
       </div>
     </div>
   );

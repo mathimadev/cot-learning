@@ -47,7 +47,7 @@ async function CourseDetailBody({ params }: Props) {
     lessons[0];
   const membership = user
     ? await getListMembership(user.id, course.id)
-    : { inWishlist: false, inFavorites: false };
+    : { inWishlist: false, inFavorites: false as boolean };
   const wine = isWineCourse(course.id);
   const comingSoon = Boolean(course.comingSoon) || lessons.length === 0;
   const allLessonsDone = user
@@ -87,7 +87,6 @@ async function CourseDetailBody({ params }: Props) {
         courseId={course.id}
         signedIn={Boolean(user)}
         initialInWishlist={membership.inWishlist}
-        initialInFavorites={membership.inFavorites}
         returnTo={`/catalog/${course.slug}`}
       />
 

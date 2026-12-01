@@ -87,21 +87,13 @@ async function LearningBody() {
   }
 
   const wishlist = await listCoursesForUser("wishlist", user.id);
-  const favorites = await listCoursesForUser("favorites", user.id);
-  const savedMap = new Map<
-    string,
-    { slug: string; title: string; category: string; level: string; durationMin: number }
-  >();
-  for (const c of [...wishlist, ...favorites]) {
-    savedMap.set(c.slug, {
-      slug: c.slug,
-      title: c.title,
-      category: c.category,
-      level: c.level,
-      durationMin: c.durationMin,
-    });
-  }
-  const saved = [...savedMap.values()];
+  const saved = wishlist.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    category: c.category,
+    level: c.level,
+    durationMin: c.durationMin,
+  }));
 
   return (
     <div className="stream-page pb-12">
@@ -120,12 +112,12 @@ async function LearningBody() {
       </div>
 
       <div className="stream-rows !mt-0">
-        <section className="stream-row">
-          <div className="stream-row-head">
-            <h2 className="stream-row-title">En curso</h2>
+        <section className="catalog-shelf">
+          <div className="catalog-shelf-head">
+            <h2 className="catalog-shelf-title">En curso</h2>
           </div>
           {inProgress.length === 0 ? (
-            <p className="px-7 text-sm text-[var(--muted)] sm:px-10 lg:px-12">
+            <p className="catalog-empty">
               Aún no hay avance.{" "}
               <Link href="/catalog" className="text-[var(--play)] hover:underline">
                 Explora el catálogo
@@ -133,7 +125,7 @@ async function LearningBody() {
               .
             </p>
           ) : (
-            <div className="stream-rail" role="list">
+            <div className="stream-rail catalog-rail" role="list">
               {inProgress.map((card, i) => (
                 <div key={card.slug} role="listitem" className="poster-slot">
                   <PosterCard
@@ -151,10 +143,10 @@ async function LearningBody() {
         </section>
 
         <CourseRow
-          title="Guardados para después"
+          title="Mi lista"
           courses={saved}
           seeAllHref="/wishlist"
-          emptyHint="Agrega cursos a wishlist o favoritos desde el catálogo."
+          emptyHint="Usa “+” en un curso del catálogo para agregarlo a mi lista."
         />
 
         <CourseRow

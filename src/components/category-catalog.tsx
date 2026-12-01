@@ -2,15 +2,25 @@
 
 import { useMemo, useState } from "react";
 import { PosterCard, type PosterCourse } from "@/components/poster-card";
+import { CourseListActions } from "@/components/course-list-actions";
 import { CATALOG_CATEGORY_ORDER } from "@/lib/catalog-categories";
 
-type Props = {
-  courses: PosterCourse[];
-  /** Optional heading above the category tabs */
-  heading?: string;
+export type CatalogPoster = PosterCourse & {
+  id?: string;
+  inWishlist?: boolean;
 };
 
-export function CategoryCatalog({ courses, heading = "Catálogo" }: Props) {
+type Props = {
+  courses: CatalogPoster[];
+  heading?: string;
+  signedIn?: boolean;
+};
+
+export function CategoryCatalog({
+  courses,
+  heading = "Catálogo",
+  signedIn = false,
+}: Props) {
   const categories = useMemo(() => {
     const present = new Set(courses.map((c) => c.category).filter(Boolean));
     return CATALOG_CATEGORY_ORDER.filter((c) => present.has(c));
@@ -62,7 +72,21 @@ export function CategoryCatalog({ courses, heading = "Catálogo" }: Props) {
       >
         {filtered.map((course, i) => (
           <div key={course.slug} role="listitem" className="poster-slot">
-            <PosterCard course={course} index={i} />
+            <PosterCard
+              course={course}
+              index={i}
+              action={
+                course.id ? (
+                  <CourseListActions
+                    courseId={course.id}
+                    signedIn={signedIn}
+                    initialInWishlist={Boolean(course.inWishlist)}
+                    returnTo={`/catalog/${course.slug}`}
+                    compact
+                  />
+                ) : null
+              }
+            />
           </div>
         ))}
         {filtered.length === 0 ? (
