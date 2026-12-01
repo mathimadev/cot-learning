@@ -8,10 +8,8 @@ import { DEMO_COURSES } from "@/lib/demo-data";
 import { canAccessCatalog } from "@/lib/entitlement";
 import { HeroBanner } from "@/components/hero-banner";
 import { CourseRow } from "@/components/course-row";
-import {
-  CATALOG_CATEGORY_ORDER,
-  FEATURED_COURSE_SLUG,
-} from "@/lib/catalog-categories";
+import { CategoryCatalog } from "@/components/category-catalog";
+import { FEATURED_COURSE_SLUG } from "@/lib/catalog-categories";
 
 async function HomeBody() {
   await connection();
@@ -55,7 +53,6 @@ async function HomeBody() {
     user ? { id: user.id, role: user.role } : null,
   );
 
-  // Featured is a placeholder card — PLAY goes to its catalog page.
   let playHref = featured ? `/catalog/${featured.slug}` : "/catalog";
   if (featured && unlocked && !featured.comingSoon) {
     const detail = findCourse(featured.slug);
@@ -64,6 +61,15 @@ async function HomeBody() {
       playHref = `/learn/${featured.slug}/${first.slug}`;
     }
   }
+
+  const catalogCourses = courses.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    description: c.description,
+    category: c.category,
+    durationMin: c.durationMin,
+    comingSoon: c.comingSoon,
+  }));
 
   return (
     <div className="stream-page">
@@ -109,27 +115,7 @@ async function HomeBody() {
           />
         ) : null}
 
-        {CATALOG_CATEGORY_ORDER.map((cat) => {
-          const row = courses
-            .filter((c) => c.category === cat)
-            .map((c) => ({
-              slug: c.slug,
-              title: c.title,
-              description: c.description,
-              category: c.category,
-              durationMin: c.durationMin,
-              comingSoon: c.comingSoon,
-            }));
-          if (row.length === 0) return null;
-          return (
-            <CourseRow
-              key={cat}
-              title={cat}
-              courses={row}
-              seeAllHref="/catalog"
-            />
-          );
-        })}
+        <CategoryCatalog courses={catalogCourses} heading="Catálogo" />
       </div>
     </div>
   );

@@ -37,7 +37,7 @@ async function CatalogBody() {
 
   return (
     <>
-      <header className="mb-10 max-w-2xl">
+      <header className="catalog-page-header">
         <h1 className="font-[family-name:var(--font-body)] text-4xl font-bold tracking-tight text-[var(--ink)]">
           Catálogo
         </h1>
@@ -63,8 +63,8 @@ async function CatalogBody() {
 
 export default function CatalogPage() {
   return (
-    <div className="page-shell">
-      <Suspense fallback={<p className="text-[var(--muted)]">Cargando catálogo…</p>}>
+    <div className="catalog-page">
+      <Suspense fallback={<p className="page-shell text-[var(--muted)]">Cargando catálogo…</p>}>
         <CatalogBody />
       </Suspense>
     </div>

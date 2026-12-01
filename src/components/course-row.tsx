@@ -8,6 +8,7 @@ type Props = {
   emptyHint?: string;
 };
 
+/** Lightweight personal shelf (Mi lista / Continuar) — no boxed category chrome. */
 export function CourseRow({
   title,
   courses,
@@ -17,28 +18,28 @@ export function CourseRow({
   if (courses.length === 0) {
     if (!emptyHint) return null;
     return (
-      <section className="stream-row">
-        <div className="stream-row-head">
-          <h2 className="stream-row-title">{title}</h2>
+      <section className="catalog-shelf">
+        <div className="catalog-shelf-head">
+          <h2 className="catalog-shelf-title">{title}</h2>
         </div>
-        <p className="px-7 text-sm text-[var(--muted)] sm:px-10 lg:px-12">{emptyHint}</p>
+        <p className="catalog-empty">{emptyHint}</p>
       </section>
     );
   }
 
   return (
-    <section className="stream-row">
-      <div className="stream-row-head">
-        <h2 className="stream-row-title">{title}</h2>
+    <section className="catalog-shelf">
+      <div className="catalog-shelf-head">
+        <h2 className="catalog-shelf-title">{title}</h2>
         {seeAllHref ? (
           <Link href={seeAllHref} className="stream-row-link">
             Ver todo
           </Link>
         ) : null}
       </div>
-      <div className="stream-rail" role="list">
+      <div className="stream-rail catalog-rail" role="list">
         {courses.map((course, i) => (
-          <div key={course.slug} role="listitem">
+          <div key={course.slug} role="listitem" className="poster-slot">
             <PosterCard course={course} index={i} />
           </div>
         ))}

@@ -18,6 +18,10 @@ type Props = {
   href?: string;
 };
 
+/**
+ * Fixed-size poster: geometry never changes with title/description length.
+ * Title + short description appear on hover overlay only.
+ */
 export function PosterCard({ course, index = 0, href }: Props) {
   const to = href ?? `/catalog/${course.slug}`;
   const tint = categoryGradient(course.category ?? "");
@@ -35,6 +39,7 @@ export function PosterCard({ course, index = 0, href }: Props) {
           "--poster-to": tint.to,
         } as CSSProperties
       }
+      aria-label={course.title}
     >
       <div className="poster-frame">
         <CourseCover
@@ -51,12 +56,6 @@ export function PosterCard({ course, index = 0, href }: Props) {
             <span className="poster-hover-soon">Próximamente</span>
           ) : null}
         </div>
-      </div>
-      <div className="poster-meta">
-        <div className="poster-title">{course.title}</div>
-        {course.category ? (
-          <div className="poster-sub">{course.category}</div>
-        ) : null}
       </div>
     </Link>
   );

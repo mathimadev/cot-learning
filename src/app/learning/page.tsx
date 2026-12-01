@@ -135,7 +135,7 @@ async function LearningBody() {
           ) : (
             <div className="stream-rail" role="list">
               {inProgress.map((card, i) => (
-                <div key={card.slug} role="listitem" className="w-[7.875rem] shrink-0 sm:w-[9.45rem] lg:w-[10.35rem]">
+                <div key={card.slug} role="listitem" className="poster-slot">
                   <PosterCard
                     course={{
                       ...card,
