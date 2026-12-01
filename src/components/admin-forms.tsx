@@ -26,7 +26,7 @@ const inputClass =
   "mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)]";
 const labelClass = "block text-sm text-[var(--muted)]";
 const btnPrimary =
-  "inline-flex rounded-md bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60";
+  "btn-gray inline-flex rounded-md px-3 py-2 text-sm font-semibold text-white disabled:opacity-60";
 const btnGhost =
   "inline-flex rounded-md border border-[var(--border)] px-3 py-2 text-sm text-[var(--ink)] hover:bg-[var(--surface)]";
 

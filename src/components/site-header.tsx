@@ -17,7 +17,7 @@ export async function SiteHeader() {
           COT Learning
         </Link>
         <nav className="nav-links" aria-label="Principal">
-          <Link href="/catalog">Catálogo</Link>
+          <Link href="/">Home</Link>
           <Link href="/learning">Mi aprendizaje</Link>
           <ThemeToggle />
           <AvatarMenu

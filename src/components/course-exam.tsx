@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import type { CourseExam, WineTheme } from "@/lib/wine-types";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 type Props = {
   exam: CourseExam;
@@ -12,6 +13,7 @@ type Props = {
   lessonsDone: boolean;
   alreadyPassed: boolean;
   priorScore: number | null;
+  category?: string;
 };
 
 type SubmitResult = {
@@ -33,7 +35,13 @@ export function CourseExamPlayer({
   lessonsDone,
   alreadyPassed,
   priorScore,
+  category = "",
 }: Props) {
+  const tint = categoryGradient(category);
+  const catStyle = {
+    "--cat-from": tint.from,
+    "--cat-to": tint.to,
+  } as CSSProperties;
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
@@ -75,7 +83,7 @@ export function CourseExamPlayer({
     result?.passed || alreadyPassed || (result == null && alreadyPassed);
 
   return (
-    <div className={`wine-shell theme-${theme}`}>
+    <div className={`wine-shell theme-${theme}`} style={catStyle}>
       <div className="wine-shell-inner wine-exam">
         <nav className="wine-crumb">
           <Link href={`/catalog/${courseSlug}`}>{courseTitle}</Link>

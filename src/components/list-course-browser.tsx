@@ -7,7 +7,7 @@ import { CourseListActions } from "@/components/course-list-actions";
 
 type Props = {
   courses: ListedCourse[];
-  kind: "wishlist" | "favorites";
+  kind?: "wishlist";
   signedIn: boolean;
 };
 
@@ -20,7 +20,7 @@ const STATUS_FILTERS = [
 
 type SortKey = "recent" | "title" | "status";
 
-export function ListCourseBrowser({ courses, kind, signedIn }: Props) {
+export function ListCourseBrowser({ courses, signedIn }: Props) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState<SortKey>("recent");
@@ -44,10 +44,7 @@ export function ListCourseBrowser({ courses, kind, signedIn }: Props) {
     return rows;
   }, [courses, q, status, sort]);
 
-  const emptyLabel =
-    kind === "wishlist"
-      ? "Tu wishlist está vacía."
-      : "Aún no tienes favoritos.";
+  const emptyLabel = "Tu lista está vacía.";
 
   return (
     <div>
@@ -96,7 +93,7 @@ export function ListCourseBrowser({ courses, kind, signedIn }: Props) {
       {filtered.length === 0 ? (
         <p className="text-[var(--muted)]">
           {courses.length === 0 ? emptyLabel : "No hay cursos con esos filtros."}{" "}
-          <Link href="/catalog" className="text-[var(--accent)] hover:underline">
+          <Link href="/#catalog" className="text-[var(--accent)] hover:underline">
             Ir al catálogo
           </Link>
         </p>
@@ -125,9 +122,7 @@ export function ListCourseBrowser({ courses, kind, signedIn }: Props) {
                 courseId={course.id}
                 signedIn={signedIn}
                 initialInWishlist={course.inWishlist}
-                initialInFavorites={course.inFavorites}
-                returnTo={kind === "wishlist" ? "/wishlist" : "/favorites"}
-                compact
+                returnTo="/wishlist"
               />
             </li>
           ))}

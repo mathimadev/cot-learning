@@ -42,7 +42,7 @@ async function CoursesBody() {
         </div>
         <Link
           href="/admin/courses/new"
-          className="inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="btn-gray inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
         >
           Nuevo curso
         </Link>

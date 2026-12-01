@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { CatalogCourse } from "@/lib/catalog";
-import { DEMO_CATEGORIES, DEMO_LEVELS } from "@/lib/demo-data";
 import { CourseListActions } from "@/components/course-list-actions";
 import { PosterCard } from "@/components/poster-card";
+import { CATALOG_CATEGORY_ORDER } from "@/lib/catalog-categories";
 
-type Membership = { inWishlist: boolean; inFavorites: boolean };
+type Membership = { inWishlist: boolean };
 
 type Props = {
   courses: CatalogCourse[];
@@ -22,24 +22,26 @@ export function CatalogBrowser({
   membership,
 }: Props) {
   const [q, setQ] = useState("");
-  const [category, setCategory] = useState("");
-  const [level, setLevel] = useState("");
+  const categories = useMemo(() => {
+    const present = new Set(courses.map((c) => c.category));
+    return CATALOG_CATEGORY_ORDER.filter((c) => present.has(c));
+  }, [courses]);
+  const [category, setCategory] = useState(() => categories[0] ?? "");
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     return courses.filter((c) => {
       if (category && c.category !== category) return false;
-      if (level && c.level !== level) return false;
       if (!query) return true;
       return `${c.title} ${c.description} ${c.category} ${c.instructor ?? ""}`
         .toLowerCase()
         .includes(query);
     });
-  }, [courses, q, category, level]);
+  }, [courses, q, category]);
 
   return (
-    <div>
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+    <div className="catalog-page-browser">
+      <div className="catalog-page-tools">
         <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-sm text-[var(--muted)]">
           Buscar
           <input
@@ -49,67 +51,69 @@ export function CatalogBrowser({
             className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[var(--ink)] outline-none focus:border-[var(--accent)]"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-[var(--muted)]">
-          Categoría
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[var(--ink)]"
-          >
-            <option value="">Todas</option>
-            {DEMO_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm text-[var(--muted)]">
-          Nivel
-          <select
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
-            className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[var(--ink)]"
-          >
-            <option value="">Todos</option>
-            {DEMO_LEVELS.map((l) => (
-              <option key={l} value={l}>
-                {l.toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
-      <p className="mb-6 text-sm text-[var(--muted)]">
+      <div
+        className="catalog-tabs"
+        role="tablist"
+        aria-label="Categorías del catálogo"
+      >
+        {categories.map((cat) => {
+          const selected = cat === category;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              className={
+                selected ? "catalog-tab catalog-tab-active" : "catalog-tab"
+              }
+              onClick={() => setCategory(cat)}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="catalog-count">
         {filtered.length} curso{filtered.length === 1 ? "" : "s"}
         {!unlocked ? " · algunos requieren acceso" : ""}
       </p>
 
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="stream-rail catalog-rail" role="tabpanel">
         {filtered.map((course, i) => {
-          const flags = membership[course.id] ?? {
-            inWishlist: false,
-            inFavorites: false,
-          };
+          const flags = membership[course.id] ?? { inWishlist: false };
           return (
-            <li key={course.id} className="min-w-0">
-              <PosterCard course={course} index={i} />
-              <CourseListActions
-                courseId={course.id}
-                signedIn={signedIn}
-                initialInWishlist={flags.inWishlist}
-                initialInFavorites={flags.inFavorites}
-                returnTo={`/catalog/${course.slug}`}
-                compact
+            <div key={course.id} role="listitem" className="poster-slot">
+              <PosterCard
+                course={{
+                  slug: course.slug,
+                  title: course.title,
+                  description: course.description,
+                  category: course.category,
+                  durationMin: course.durationMin,
+                  comingSoon: course.comingSoon,
+                }}
+                index={i}
+                action={
+                  <CourseListActions
+                    courseId={course.id}
+                    signedIn={signedIn}
+                    initialInWishlist={flags.inWishlist}
+                    returnTo={`/catalog/${course.slug}`}
+                    compact
+                  />
+                }
               />
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
 
       {filtered.length === 0 && (
-        <p className="text-[var(--muted)]">No hay cursos con esos filtros.</p>
+        <p className="catalog-empty">No hay cursos con esos filtros.</p>
       )}
     </div>
   );

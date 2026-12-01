@@ -51,7 +51,7 @@ async function ExamBody({ params }: Props) {
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="btn-gray mt-6 inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
         >
           Entrar / registrarse
         </Link>
@@ -73,6 +73,7 @@ async function ExamBody({ params }: Props) {
       lessonsDone={lessonsDone}
       alreadyPassed={Boolean(attempt?.passed)}
       priorScore={attempt?.scorePct ?? null}
+      category={course.category}
     />
   );
 }

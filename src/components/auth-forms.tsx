@@ -15,7 +15,7 @@ const fieldClass =
 const labelClass = "block text-sm font-medium text-[var(--ink)]";
 
 const buttonClass =
-  "mt-4 w-full rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60";
+  "btn-gray mt-4 w-full rounded-md px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60";
 
 type AuthFormProps = {
   nextPath?: string;

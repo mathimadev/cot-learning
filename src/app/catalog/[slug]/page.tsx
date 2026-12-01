@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +12,7 @@ import { CourseListActions } from "@/components/course-list-actions";
 import { examHref, isWineCourse } from "@/lib/wine-courses";
 import { lessonsCompletedForCourse } from "@/lib/course-status";
 import { getExamAttempt } from "@/lib/exam-store";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -47,26 +49,37 @@ async function CourseDetailBody({ params }: Props) {
     lessons[0];
   const membership = user
     ? await getListMembership(user.id, course.id)
-    : { inWishlist: false, inFavorites: false };
+    : { inWishlist: false, inFavorites: false as boolean };
   const wine = isWineCourse(course.id);
+  const comingSoon = Boolean(course.comingSoon) || lessons.length === 0;
   const allLessonsDone = user
     ? lessonsCompletedForCourse(user.id, course.id)
     : false;
   const examPassed = user
     ? Boolean(getExamAttempt(user.id, course.id)?.passed)
     : false;
+  const tint = categoryGradient(course.category);
+  const catStyle = {
+    "--cat-from": tint.from,
+    "--cat-to": tint.to,
+  } as CSSProperties;
 
   return (
     <>
       <Link
-        href="/catalog"
+        href="/#catalog"
         className="text-sm text-[var(--muted)] hover:text-[var(--ink)]"
       >
         ← Catálogo
       </Link>
-      <p className="mt-6 text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
-        {course.category} · {course.level.toLowerCase()} · {course.instructor}
+      <p
+        className="mt-6 text-xs font-medium uppercase tracking-wider"
+        style={{ color: tint.from }}
+      >
+        {course.category}
+        {course.instructor ? ` · ${course.instructor}` : ""}
         {wine ? " · interactivo + examen" : ""}
+        {comingSoon ? " · próximamente" : ""}
       </p>
       <h1 className="mt-2 font-[family-name:var(--font-body)] text-4xl tracking-tight text-[var(--ink)]">
         {course.title}
@@ -75,7 +88,8 @@ async function CourseDetailBody({ params }: Props) {
         {course.description}
       </p>
       <p className="mt-4 text-sm text-[var(--muted)]">
-        {course.durationMin} min · {lessons.length} lecciones
+        {course.durationMin} min
+        {!comingSoon ? ` · ${lessons.length} lecciones` : ""}
         {wine ? " · diploma con examen ≥70%" : ""}
       </p>
 
@@ -83,22 +97,32 @@ async function CourseDetailBody({ params }: Props) {
         courseId={course.id}
         signedIn={Boolean(user)}
         initialInWishlist={membership.inWishlist}
-        initialInFavorites={membership.inFavorites}
         returnTo={`/catalog/${course.slug}`}
       />
 
-      {unlocked && continueLesson ? (
+      {comingSoon ? (
+        <div className="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)] p-5">
+          <p className="font-medium text-[var(--ink)]">Próximamente</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Este curso está en el catálogo como avance. El contenido interactivo
+            se publicará pronto.
+          </p>
+        </div>
+      ) : null}
+
+      {unlocked && !comingSoon && continueLesson ? (
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={`/learn/${course.slug}/${continueLesson.slug}`}
-            className="inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white"
+            className="btn-cat inline-flex rounded-md px-5 py-2.5 text-sm font-semibold text-white"
+            style={catStyle}
           >
             Continuar · {continueLesson.title}
           </Link>
           {wine ? (
             <Link
               href={examHref(course.slug)}
-              className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)]"
+              className="btn-gray inline-flex rounded-md px-5 py-2.5 text-sm font-semibold"
             >
               {examPassed
                 ? "Ver / repetir examen"
@@ -119,7 +143,7 @@ async function CourseDetailBody({ params }: Props) {
           </p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+            className="btn-gray mt-4 inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
           >
             Entrar / registrarse
           </Link>
@@ -138,62 +162,67 @@ async function CourseDetailBody({ params }: Props) {
         </p>
       ) : null}
 
-      <section className="mt-12">
-        <h2 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
-          Temario
-        </h2>
-        <ol className="mt-6 space-y-8">
-          {course.modules
-            .slice()
-            .sort((a, b) => a.order - b.order)
-            .map((mod) => (
-              <li key={mod.id}>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
-                  Módulo {mod.order}. {mod.title}
-                </h3>
-                <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)]">
-                  {mod.lessons
-                    .slice()
-                    .sort((a, b) => a.order - b.order)
-                    .map((les) => {
-                      const done = completed.has(les.id);
-                      const href = `/learn/${course.slug}/${les.slug}`;
-                      const canOpen = unlocked || les.isPreview;
-                      return (
-                        <li
-                          key={les.id}
-                          className="flex flex-wrap items-baseline justify-between gap-2 py-3"
-                        >
-                          <div>
-                            {canOpen ? (
-                              <Link
-                                href={href}
-                                className="font-medium text-[var(--ink)] hover:underline"
-                              >
-                                {les.title}
-                              </Link>
-                            ) : (
-                              <span className="font-medium text-[var(--muted)]">
-                                {les.title}
-                              </span>
-                            )}
-                            <p className="text-sm text-[var(--muted)]">
-                              {les.summary}
+      {!comingSoon ? (
+        <section className="mt-12">
+          <h2 className="font-[family-name:var(--font-body)] text-2xl text-[var(--ink)]">
+            Temario
+          </h2>
+          <ol className="mt-6 space-y-8">
+            {course.modules
+              .slice()
+              .sort((a, b) => a.order - b.order)
+              .map((mod) => (
+                <li key={mod.id}>
+                  <h3
+                    className="text-sm font-semibold uppercase tracking-wider"
+                    style={{ color: tint.from }}
+                  >
+                    Módulo {mod.order}. {mod.title}
+                  </h3>
+                  <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                    {mod.lessons
+                      .slice()
+                      .sort((a, b) => a.order - b.order)
+                      .map((les) => {
+                        const done = completed.has(les.id);
+                        const href = `/learn/${course.slug}/${les.slug}`;
+                        const canOpen = unlocked || les.isPreview;
+                        return (
+                          <li
+                            key={les.id}
+                            className="flex flex-wrap items-baseline justify-between gap-2 py-3"
+                          >
+                            <div>
+                              {canOpen ? (
+                                <Link
+                                  href={href}
+                                  className="font-medium text-[var(--ink)] hover:underline"
+                                >
+                                  {les.title}
+                                </Link>
+                              ) : (
+                                <span className="font-medium text-[var(--muted)]">
+                                  {les.title}
+                                </span>
+                              )}
+                              <p className="text-sm text-[var(--muted)]">
+                                {les.summary}
+                              </p>
+                            </div>
+                            <p className="text-xs text-[var(--muted)]">
+                              {Math.round(les.durationSec / 60)} min
+                              {les.isPreview ? " · vista previa" : ""}
+                              {done ? " · hecha" : ""}
                             </p>
-                          </div>
-                          <p className="text-xs text-[var(--muted)]">
-                            {Math.round(les.durationSec / 60)} min
-                            {les.isPreview ? " · vista previa" : ""}
-                            {done ? " · hecha" : ""}
-                          </p>
-                        </li>
-                      );
-                    })}
-                </ul>
-              </li>
-            ))}
-        </ol>
-      </section>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ) : null}
     </>
   );
 }

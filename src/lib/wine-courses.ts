@@ -1,14 +1,9 @@
 /**
- * Interactive wine courses: Aragón + España · Andalucía.
- * Content cleaned from OCR source markdown in Project store.
+ * Interactive wine courses. Catalog keep-list: España only (Viticultura).
+ * Aragón content files remain in repo but are not published.
  */
 
 import type { DemoCourse, DemoLesson } from "@/lib/demo-data";
-import {
-  ARAGON_COURSE_ID,
-  ARAGON_LESSONS,
-  ARAGON_EXAM,
-} from "@/lib/wine-content-aragon";
 import {
   ANDALUCIA_COURSE_ID,
   ANDALUCIA_LESSONS,
@@ -21,7 +16,7 @@ import type {
 } from "@/lib/wine-types";
 
 const CONTENT_BY_LESSON = new Map<string, InteractiveLessonContent>();
-for (const lesson of [...ARAGON_LESSONS, ...ANDALUCIA_LESSONS]) {
+for (const lesson of ANDALUCIA_LESSONS) {
   CONTENT_BY_LESSON.set(lesson.lessonId, lesson);
 }
 
@@ -49,85 +44,17 @@ function interactiveLesson(
 
 export const WINE_COURSES: DemoCourse[] = [
   {
-    id: ARAGON_COURSE_ID,
-    title: "Aragón",
-    slug: "aragon-vinos",
-    description:
-      "Recorrido interactivo por Somontano, Campo de Borja, Calatayud y Cariñena: historia, terroir, variedades y estilos. Incluye narración, ilustraciones y examen final con diploma.",
-    category: "Enología",
-    level: "INTERMEDIATE",
-    durationMin: 55,
-    status: "PUBLISHED",
-    instructor: "Escuela COT · Enología",
-    modules: [
-      {
-        id: "mod_aragon_1",
-        title: "Panorama",
-        order: 1,
-        lessons: [
-          interactiveLesson(
-            "les_aragon_intro",
-            "introduccion-aragon",
-            "Introducción a Aragón vinícola",
-            1,
-            360,
-            "Cuatro D.O., clima y mapa mental de la región.",
-            true,
-          ),
-        ],
-      },
-      {
-        id: "mod_aragon_2",
-        title: "Denominaciones",
-        order: 2,
-        lessons: [
-          interactiveLesson(
-            "les_aragon_somontano",
-            "somontano",
-            "D.O. Somontano",
-            1,
-            480,
-            "Orígenes romanos, Pirineos, Macabeo y Moristel.",
-          ),
-          interactiveLesson(
-            "les_aragon_borja",
-            "campo-de-borja",
-            "D.O. Campo de Borja",
-            2,
-            480,
-            "Monasterio de Veruela, Garnacha y mercados exportadores.",
-          ),
-          interactiveLesson(
-            "les_aragon_calatayud",
-            "calatayud",
-            "D.O. Calatayud",
-            3,
-            420,
-            "Garnacha predominante, rosados y tintos de clima duro.",
-          ),
-          interactiveLesson(
-            "les_aragon_carinena",
-            "carinena",
-            "D.O. Cariñena",
-            4,
-            420,
-            "Ferrocarril, cuerpo y densidad de los tintos.",
-          ),
-        ],
-      },
-    ],
-  },
-  {
     id: ANDALUCIA_COURSE_ID,
-    title: "España · Andalucía",
+    title: "España",
     slug: "espana-andalucia-vinos",
     description:
       "Geografía e mapas interactivos de España, clasificaciones D.O./V.C.P.R.D., crianza (Origen a Gran Reserva) y las D.O. andaluzas: Montilla-Moriles, Condado de Huelva, Jerez-Manzanilla y Málaga. Examen final (≥70 %) con diploma.",
-    category: "Enología",
+    category: "Viticultura",
     level: "INTERMEDIATE",
     durationMin: 85,
     status: "PUBLISHED",
-    instructor: "Escuela COT · Enología",
+    instructor: "Escuela COT · Viticultura",
+    comingSoon: false,
     modules: [
       {
         id: "mod_and_geo",
@@ -227,7 +154,7 @@ export const WINE_COURSES: DemoCourse[] = [
   },
 ];
 
-export const WINE_EXAMS: CourseExam[] = [ARAGON_EXAM, ANDALUCIA_EXAM];
+export const WINE_EXAMS: CourseExam[] = [ANDALUCIA_EXAM];
 
 export const WINE_COURSE_IDS = new Set(WINE_COURSES.map((c) => c.id));
 
@@ -246,7 +173,8 @@ export function getExamForCourse(courseId: string): CourseExam | null {
 }
 
 export function wineThemeForCourse(courseId: string): WineTheme {
-  return courseId === ARAGON_COURSE_ID ? "aragon" : "andalucia";
+  void courseId;
+  return "andalucia";
 }
 
 export function examHref(courseSlug: string): string {

@@ -1,5 +1,6 @@
 /**
- * Catalog access — demo data first; Prisma when a real DB has published rows.
+ * Catalog access — demo catalog is source of truth for MVP course cards;
+ * Prisma rows are synced via ensureDemoCoursesInDb for list FKs.
  */
 
 import {
@@ -25,6 +26,7 @@ export type CatalogCourse = {
   status: "PUBLISHED" | "DRAFT" | "ARCHIVED";
   instructor?: string;
   lessonCount?: number;
+  comingSoon?: boolean;
 };
 
 export type CatalogFilters = {
@@ -48,6 +50,7 @@ function toCatalogCourse(c: DemoCourse): CatalogCourse {
     status: c.status,
     instructor: c.instructor,
     lessonCount: flattenLessons(c).length,
+    comingSoon: Boolean(c.comingSoon),
   };
 }
 
@@ -65,54 +68,15 @@ export function filterDemoCourses(filters: CatalogFilters = {}): CatalogCourse[]
 export async function listPublishedCourses(
   filters: CatalogFilters = {},
 ): Promise<CatalogCourse[]> {
-  if (!process.env.DATABASE_URL) {
-    return filterDemoCourses(filters);
+  if (process.env.DATABASE_URL) {
+    try {
+      const { ensureDemoCoursesInDb } = await import("@/lib/ensure-demo-courses");
+      await ensureDemoCoursesInDb();
+    } catch {
+      // fall through to in-memory catalog
+    }
   }
-  try {
-    const { prisma } = await import("@/lib/prisma");
-    const rows = await prisma.course.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: { title: "asc" },
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        description: true,
-        category: true,
-        level: true,
-        durationMin: true,
-        status: true,
-      },
-    });
-    if (rows.length === 0) {
-      return filterDemoCourses(filters);
-    }
-    let mapped = rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      slug: r.slug,
-      description: r.description ?? "",
-      category: r.category ?? "General",
-      level: r.level as DemoLevel,
-      durationMin: r.durationMin ?? 0,
-      status: r.status as CatalogCourse["status"],
-    }));
-    const q = filters.q?.trim().toLowerCase() ?? "";
-    if (filters.category) {
-      mapped = mapped.filter((c) => c.category === filters.category);
-    }
-    if (filters.level) {
-      mapped = mapped.filter((c) => c.level === filters.level);
-    }
-    if (q) {
-      mapped = mapped.filter((c) =>
-        `${c.title} ${c.description} ${c.category}`.toLowerCase().includes(q),
-      );
-    }
-    return mapped;
-  } catch {
-    return filterDemoCourses(filters);
-  }
+  return filterDemoCourses(filters);
 }
 
 export async function getCourseBySlug(
