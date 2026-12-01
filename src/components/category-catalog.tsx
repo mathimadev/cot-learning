@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PosterCard, type PosterCourse } from "@/components/poster-card";
 import { CourseListActions } from "@/components/course-list-actions";
 import { SectionHeading } from "@/components/section-heading";
@@ -30,27 +30,50 @@ export function CategoryCatalog({
   const [active, setActive] = useState<string>(() => categories[0] ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const query = q.trim().toLowerCase();
+  const searching = query.length > 0;
 
   const filtered = useMemo(() => {
-    const query = q.trim().toLowerCase();
     return courses.filter((c) => {
+      if (query) {
+        return `${c.title} ${c.description ?? ""} ${c.category ?? ""}`
+          .toLowerCase()
+          .includes(query);
+      }
       if (active && c.category !== active) return false;
-      if (!query) return true;
-      return `${c.title} ${c.description ?? ""} ${c.category ?? ""}`
-        .toLowerCase()
-        .includes(query);
+      return true;
     });
-  }, [courses, active, q]);
+  }, [courses, active, query]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const id = window.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => window.cancelAnimationFrame(id);
+  }, [searchOpen]);
+
+  function toggleSearch() {
+    setSearchOpen((open) => {
+      if (open) setQ("");
+      return !open;
+    });
+  }
 
   if (courses.length === 0) return null;
 
   return (
     <section className="catalog-shelf" aria-labelledby="catalog-heading" id="catalog">
-      <SectionHeading
-        title={heading}
-        icon="catalog"
-        id="catalog-heading"
-        actions={
+      <SectionHeading title={heading} icon="catalog" id="catalog-heading" />
+
+      <div className="catalog-toolbar">
+        <div
+          className={
+            searchOpen
+              ? "catalog-search catalog-search-open"
+              : "catalog-search"
+          }
+        >
           <button
             type="button"
             className={
@@ -59,9 +82,9 @@ export function CategoryCatalog({
                 : "catalog-search-toggle"
             }
             aria-expanded={searchOpen}
-            aria-controls="catalog-search-panel"
-            title="Buscar cursos"
-            onClick={() => setSearchOpen((v) => !v)}
+            aria-controls="catalog-search-input"
+            title={searchOpen ? "Cerrar búsqueda" : "Buscar cursos"}
+            onClick={toggleSearch}
           >
             <svg viewBox="0 0 24 24" aria-hidden className="catalog-search-icon">
               <path
@@ -69,60 +92,70 @@ export function CategoryCatalog({
                 d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
               />
             </svg>
-            <span className="sr-only">Buscar</span>
+            <span className="sr-only">
+              {searchOpen ? "Cerrar búsqueda" : "Buscar"}
+            </span>
           </button>
-        }
-      />
+          <label className="catalog-search-field">
+            <span className="sr-only">Buscar cursos</span>
+            <input
+              id="catalog-search-input"
+              ref={inputRef}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQ("");
+                  setSearchOpen(false);
+                }
+              }}
+              placeholder="Buscar por título o tema…"
+              className="catalog-search-input"
+              tabIndex={searchOpen ? 0 : -1}
+              aria-hidden={!searchOpen}
+            />
+          </label>
+        </div>
 
-      <div
-        id="catalog-search-panel"
-        className={
-          searchOpen
-            ? "catalog-search-panel catalog-search-panel-open"
-            : "catalog-search-panel"
-        }
-        aria-hidden={!searchOpen}
-      >
-        <label className="catalog-search-label">
-          <span className="sr-only">Buscar cursos</span>
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por título o tema…"
-            className="catalog-search-input"
-            autoFocus={searchOpen}
-          />
-        </label>
-      </div>
-
-      <div
-        className="catalog-tabs"
-        role="tablist"
-        aria-label="Categorías del catálogo"
-      >
-        {categories.map((cat) => {
-          const selected = cat === active;
-          return (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              className={
-                selected ? "catalog-tab catalog-tab-active" : "catalog-tab"
-              }
-              onClick={() => setActive(cat)}
-            >
-              {cat}
-            </button>
-          );
-        })}
+        <div
+          className={
+            searching
+              ? "catalog-tabs catalog-tabs-muted"
+              : "catalog-tabs"
+          }
+          role="tablist"
+          aria-label="Categorías del catálogo"
+        >
+          {categories.map((cat) => {
+            const selected = !searching && cat === active;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={
+                  selected ? "catalog-tab catalog-tab-active" : "catalog-tab"
+                }
+                onClick={() => {
+                  setActive(cat);
+                  if (searchOpen) {
+                    setQ("");
+                    setSearchOpen(false);
+                  }
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div
         className="stream-rail catalog-rail"
         role="tabpanel"
-        aria-label={active || "Cursos"}
+        aria-label={searching ? "Resultados de búsqueda" : active || "Cursos"}
       >
         {filtered.map((course, i) => (
           <div key={course.slug} role="listitem" className="poster-slot">
