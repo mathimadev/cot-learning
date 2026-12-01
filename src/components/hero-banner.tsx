@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HeroBackdrop } from "@/components/course-covers";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 export type HeroCourse = {
   slug: string;
@@ -18,6 +20,7 @@ type Props = {
 };
 
 export function HeroBanner({ course }: Props) {
+  const tint = categoryGradient(course.category);
   return (
     <section className="stream-hero" aria-label="Curso destacado">
       <HeroBackdrop
@@ -39,7 +42,16 @@ export function HeroBanner({ course }: Props) {
           {course.instructor ? <span>{course.instructor}</span> : null}
         </div>
         <p className="stream-hero-desc">{course.description}</p>
-        <Link href={course.playHref} className="stream-play">
+        <Link
+          href={course.playHref}
+          className="stream-play btn-cat"
+          style={
+            {
+              "--cat-from": tint.from,
+              "--cat-to": tint.to,
+            } as CSSProperties
+          }
+        >
           <span className="stream-play-icon" aria-hidden />
           Reproducir
         </Link>

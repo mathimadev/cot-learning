@@ -39,12 +39,12 @@ async function LoginBody({ searchParams }: Props) {
         </p>
         <Link
           href={nextPath}
-          className="mt-8 inline-flex rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white"
+          className="btn-gray mt-8 inline-flex rounded-md px-4 py-2.5 text-sm font-semibold text-white"
         >
           Continuar →
         </Link>
         <Link
-          href="/catalog"
+          href="/#catalog"
           className="mt-6 block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
         >
           ← Volver al catálogo
@@ -82,7 +82,7 @@ async function LoginBody({ searchParams }: Props) {
       </section>
 
       <Link
-        href="/catalog"
+        href="/#catalog"
         className="mt-8 inline-block text-sm text-[var(--muted)] hover:text-[var(--ink)]"
       >
         ← Volver al catálogo

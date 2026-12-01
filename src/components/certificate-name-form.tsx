@@ -54,7 +54,7 @@ export function CertificateNameForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        className="btn-gray rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
       >
         {pending ? "Guardando…" : "Guardar nombre"}
       </button>

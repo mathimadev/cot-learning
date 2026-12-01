@@ -36,7 +36,7 @@ async function DiplomasBody() {
         </p>
         <Link
           href="/login?next=%2Fdiplomas"
-          className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="btn-gray mt-6 inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
         >
           Entrar / registrarse
         </Link>
@@ -64,7 +64,7 @@ async function DiplomasBody() {
             Mi aprendizaje
           </Link>
           {" · "}
-          <Link href="/catalog" className="text-[var(--accent)] hover:underline">
+          <Link href="/#catalog" className="text-[var(--accent)] hover:underline">
             Catálogo
           </Link>
         </p>
@@ -88,7 +88,7 @@ async function DiplomasBody() {
       {diplomas.length === 0 ? (
         <p className="text-[var(--muted)]">
           Aún no tienes diplomas. Completa un curso desde el{" "}
-          <Link href="/catalog" className="text-[var(--accent)] hover:underline">
+          <Link href="/#catalog" className="text-[var(--accent)] hover:underline">
             catálogo
           </Link>
           .

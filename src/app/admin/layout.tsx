@@ -45,7 +45,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
               Usuarios
             </Link>
           ) : null}
-          <Link href="/catalog" className="text-[var(--muted)] hover:underline">
+          <Link href="/#catalog" className="text-[var(--muted)] hover:underline">
             Ver catálogo
           </Link>
         </nav>

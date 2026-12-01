@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +12,7 @@ import { CourseListActions } from "@/components/course-list-actions";
 import { examHref, isWineCourse } from "@/lib/wine-courses";
 import { lessonsCompletedForCourse } from "@/lib/course-status";
 import { getExamAttempt } from "@/lib/exam-store";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -56,16 +58,24 @@ async function CourseDetailBody({ params }: Props) {
   const examPassed = user
     ? Boolean(getExamAttempt(user.id, course.id)?.passed)
     : false;
+  const tint = categoryGradient(course.category);
+  const catStyle = {
+    "--cat-from": tint.from,
+    "--cat-to": tint.to,
+  } as CSSProperties;
 
   return (
     <>
       <Link
-        href="/catalog"
+        href="/#catalog"
         className="text-sm text-[var(--muted)] hover:text-[var(--ink)]"
       >
         ← Catálogo
       </Link>
-      <p className="mt-6 text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
+      <p
+        className="mt-6 text-xs font-medium uppercase tracking-wider"
+        style={{ color: tint.from }}
+      >
         {course.category}
         {course.instructor ? ` · ${course.instructor}` : ""}
         {wine ? " · interactivo + examen" : ""}
@@ -104,14 +114,15 @@ async function CourseDetailBody({ params }: Props) {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={`/learn/${course.slug}/${continueLesson.slug}`}
-            className="inline-flex rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white"
+            className="btn-cat inline-flex rounded-md px-5 py-2.5 text-sm font-semibold text-white"
+            style={catStyle}
           >
             Continuar · {continueLesson.title}
           </Link>
           {wine ? (
             <Link
               href={examHref(course.slug)}
-              className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)]"
+              className="btn-gray inline-flex rounded-md px-5 py-2.5 text-sm font-semibold"
             >
               {examPassed
                 ? "Ver / repetir examen"
@@ -132,7 +143,7 @@ async function CourseDetailBody({ params }: Props) {
           </p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+            className="btn-gray mt-4 inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
           >
             Entrar / registrarse
           </Link>
@@ -162,7 +173,10 @@ async function CourseDetailBody({ params }: Props) {
               .sort((a, b) => a.order - b.order)
               .map((mod) => (
                 <li key={mod.id}>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  <h3
+                    className="text-sm font-semibold uppercase tracking-wider"
+                    style={{ color: tint.from }}
+                  >
                     Módulo {mod.order}. {mod.title}
                   </h3>
                   <ul className="mt-3 divide-y divide-[var(--border)] border-t border-[var(--border)]">

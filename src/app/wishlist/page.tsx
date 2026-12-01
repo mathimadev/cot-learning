@@ -24,7 +24,7 @@ async function WishlistBody() {
         </p>
         <Link
           href="/login?next=%2Fwishlist"
-          className="mt-6 inline-flex rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+          className="btn-gray mt-6 inline-flex rounded-md px-4 py-2 text-sm font-semibold text-white"
         >
           Entrar / registrarse
         </Link>

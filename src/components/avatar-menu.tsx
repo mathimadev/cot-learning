@@ -37,7 +37,7 @@ export function AvatarMenu({ signedIn, name, showAdmin }: Props) {
     return (
       <Link
         href="/login"
-        className="rounded-md bg-[var(--play)] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[var(--play-hover)] transition-colors"
+        className="btn-gray rounded-md px-3 py-1.5 text-sm font-semibold text-white transition-colors"
       >
         Entrar
       </Link>

@@ -43,7 +43,7 @@ async function VerifyBody({ id }: { id: string }) {
           no corresponde a un diploma emitido por COT Learning.
         </p>
         <Link
-          href="/catalog"
+          href="/#catalog"
           className="mt-8 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
         >
           Ver catálogo

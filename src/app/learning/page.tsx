@@ -27,7 +27,7 @@ async function LearningBody() {
         </p>
         <Link
           href="/login?next=%2Flearning"
-          className="mt-6 inline-flex rounded-md bg-[var(--play)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--play-hover)]"
+          className="btn-gray mt-6 inline-flex rounded-md px-4 py-2 text-sm font-bold text-white"
         >
           Entrar / registrarse
         </Link>
@@ -119,7 +119,7 @@ async function LearningBody() {
           {inProgress.length === 0 ? (
             <p className="catalog-empty">
               Aún no hay avance.{" "}
-              <Link href="/catalog" className="text-[var(--play)] hover:underline">
+              <Link href="/#catalog" className="text-[var(--play)] hover:underline">
                 Explora el catálogo
               </Link>
               .

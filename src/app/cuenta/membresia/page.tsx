@@ -20,7 +20,7 @@ async function MembresiaBody() {
         </p>
         <Link
           href="/login?next=%2Fcuenta%2Fmembresia"
-          className="mt-6 inline-flex rounded-md bg-[var(--play)] px-4 py-2 text-sm font-bold text-white"
+          className="btn-gray mt-6 inline-flex rounded-md px-4 py-2 text-sm font-bold text-white"
         >
           Entrar
         </Link>

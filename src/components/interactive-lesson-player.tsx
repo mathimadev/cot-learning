@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   startTransition,
+  type CSSProperties,
 } from "react";
 import type { DemoLesson } from "@/lib/demo-data";
 import type {
@@ -19,6 +20,7 @@ import type {
 import { WineIllustration } from "@/components/wine-illustrations";
 import { ClassifyCards } from "@/components/wine-classify-cards";
 import { CrianzaLadder } from "@/components/wine-crianza-ladder";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 const STORAGE_KEY = "cot-progress-v1";
 
@@ -65,6 +67,7 @@ type Props = {
   nextHref: string | null;
   examHref: string | null;
   isLastLesson: boolean;
+  category?: string;
 };
 
 function SectionVisualView({
@@ -208,7 +211,13 @@ export function InteractiveLessonPlayer({
   nextHref,
   examHref,
   isLastLesson,
+  category = "",
 }: Props) {
+  const tint = categoryGradient(category);
+  const catStyle = {
+    "--cat-from": tint.from,
+    "--cat-to": tint.to,
+  } as CSSProperties;
   const sections = content.sections;
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(0);
@@ -328,7 +337,11 @@ export function InteractiveLessonPlayer({
   const section = sections[active];
 
   return (
-    <div className={`wine-shell theme-${theme}`} data-theme={theme}>
+    <div
+      className={`wine-shell theme-${theme}`}
+      data-theme={theme}
+      style={catStyle}
+    >
       <div className="wine-shell-inner">
         <nav className="wine-crumb">
           <Link href={`/catalog/${courseSlug}`}>{courseTitle}</Link>

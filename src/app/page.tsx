@@ -50,7 +50,7 @@ async function HomeBody() {
     user ? { id: user.id, role: user.role } : null,
   );
 
-  let playHref = featured ? `/catalog/${featured.slug}` : "/catalog";
+  let playHref = featured ? `/catalog/${featured.slug}` : "/#catalog";
   if (featured && unlocked && !featured.comingSoon) {
     const detail = findCourse(featured.slug);
     const first = detail ? flattenLessons(detail)[0] : null;
@@ -97,7 +97,10 @@ async function HomeBody() {
 
       <div className="stream-rows">
         <CourseRow
+          id="mi-lista"
           title="Mi lista"
+          icon="list"
+          spaced
           courses={myList.map((c) => ({
             slug: c.slug,
             title: c.title,

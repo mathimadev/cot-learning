@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import type { DemoLesson } from "@/lib/demo-data";
+import { categoryGradient } from "@/lib/catalog-categories";
 
 const STORAGE_KEY = "cot-progress-v1";
 
@@ -34,6 +41,7 @@ type Props = {
   lesson: DemoLesson;
   nextHref: string | null;
   resumeHint?: { position: number; progress: number } | null;
+  category?: string;
 };
 
 export function LessonPlayer({
@@ -44,7 +52,13 @@ export function LessonPlayer({
   lesson,
   nextHref,
   resumeHint,
+  category = "",
 }: Props) {
+  const tint = categoryGradient(category);
+  const catStyle = {
+    "--cat-from": tint.from,
+    "--cat-to": tint.to,
+  } as CSSProperties;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(resumeHint?.progress ?? 0);
   const [position, setPosition] = useState(resumeHint?.position ?? 0);
@@ -256,12 +270,13 @@ export function LessonPlayer({
         {nextHref ? (
           <Link
             href={nextHref}
-            className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
+            className="btn-cat rounded-md px-4 py-2 text-sm font-semibold text-white"
+            style={catStyle}
           >
             Siguiente lección
           </Link>
         ) : (
-          <span className="rounded-md bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--accent)]">
+          <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--muted)]">
             Fin del curso (demo)
           </span>
         )}

@@ -93,7 +93,7 @@ export function ListCourseBrowser({ courses, signedIn }: Props) {
       {filtered.length === 0 ? (
         <p className="text-[var(--muted)]">
           {courses.length === 0 ? emptyLabel : "No hay cursos con esos filtros."}{" "}
-          <Link href="/catalog" className="text-[var(--accent)] hover:underline">
+          <Link href="/#catalog" className="text-[var(--accent)] hover:underline">
             Ir al catálogo
           </Link>
         </p>
