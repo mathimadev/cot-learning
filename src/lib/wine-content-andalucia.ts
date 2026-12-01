@@ -16,6 +16,10 @@ const MAP = {
   vinicolas: "/courses/espana/maps/mapa-regiones-vinicolas.html",
 } as const;
 
+const AUDIO = {
+  ubicacion: "/courses/espana/audio/ubicacion-de-espana.mp3",
+} as const;
+
 /**
  * España · Andalucía — restructured from Notion source of truth
  * (Secciones 1–9: geografía, D.O., crianza, regiones, Andalucía DOs).
@@ -31,6 +35,7 @@ export const ANDALUCIA_LESSONS: InteractiveLessonContent[] = [
         title: "El mapa de España",
         narration:
           "Actualmente España cuenta con noventa y seis denominaciones de origen distribuidas por dieciocho regiones, con un consumo aproximado de sesenta litros per cápita. Al norte: Mar Cantábrico, Francia y Andorra. Al oeste: Portugal y el océano Atlántico. Al este: Mediterráneo. Al sur: África.",
+        audioSrc: AUDIO.ubicacion,
         illustration: "map-spain",
         visual: {
           kind: "embed",

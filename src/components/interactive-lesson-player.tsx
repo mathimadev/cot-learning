@@ -225,6 +225,7 @@ export function InteractiveLessonPlayer({
   const [completed, setCompleted] = useState(false);
   const [diplomaNotice, setDiplomaNotice] = useState<string | null>(null);
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const progressPct = useMemo(() => {
     if (sections.length === 0) return 0;
@@ -287,21 +288,66 @@ export function InteractiveLessonPlayer({
   useEffect(() => {
     return () => {
       window.speechSynthesis?.cancel();
+      const audio = audioRef.current;
+      if (audio) {
+        audio.pause();
+        detachAudioHandlers(audio);
+        audioRef.current = null;
+      }
     };
   }, []);
 
+  function detachAudioHandlers(audio: HTMLAudioElement) {
+    audio.onended = null;
+    audio.onerror = null;
+    audio.onpause = null;
+  }
+
   function stopSpeech() {
     window.speechSynthesis?.cancel();
-    setSpeaking(false);
     utterRef.current = null;
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+      detachAudioHandlers(audio);
+      audioRef.current = null;
+    }
+    setSpeaking(false);
   }
 
   function playNarration() {
     const section = sections[active];
-    if (!section || typeof window === "undefined" || !window.speechSynthesis) {
+    if (!section || typeof window === "undefined") {
       return;
     }
     stopSpeech();
+
+    if (section.audioSrc) {
+      const audio = new Audio(section.audioSrc);
+      audioRef.current = audio;
+      audio.onended = () => {
+        setSpeaking(false);
+        detachAudioHandlers(audio);
+        if (audioRef.current === audio) audioRef.current = null;
+      };
+      audio.onerror = () => {
+        setSpeaking(false);
+        detachAudioHandlers(audio);
+        if (audioRef.current === audio) audioRef.current = null;
+      };
+      setSpeaking(true);
+      void audio.play().catch(() => {
+        setSpeaking(false);
+        detachAudioHandlers(audio);
+        if (audioRef.current === audio) audioRef.current = null;
+      });
+      return;
+    }
+
+    if (!window.speechSynthesis) {
+      return;
+    }
     const utter = new SpeechSynthesisUtterance(section.narration);
     utter.lang = "es-ES";
     utter.rate = 0.95;
