@@ -125,7 +125,7 @@ async function LearningBody() {
             <h2 className="stream-row-title">En curso</h2>
           </div>
           {inProgress.length === 0 ? (
-            <p className="px-5 text-sm text-[var(--muted)] sm:px-7">
+            <p className="px-7 text-sm text-[var(--muted)] sm:px-10 lg:px-12">
               Aún no hay avance.{" "}
               <Link href="/catalog" className="text-[var(--play)] hover:underline">
                 Explora el catálogo
@@ -135,7 +135,7 @@ async function LearningBody() {
           ) : (
             <div className="stream-rail" role="list">
               {inProgress.map((card, i) => (
-                <div key={card.slug} role="listitem" className="w-[8.75rem] shrink-0 sm:w-[10.5rem] lg:w-[11.5rem]">
+                <div key={card.slug} role="listitem" className="w-[7.875rem] shrink-0 sm:w-[9.45rem] lg:w-[10.35rem]">
                   <PosterCard
                     course={{
                       ...card,

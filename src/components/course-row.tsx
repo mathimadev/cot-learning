@@ -21,7 +21,7 @@ export function CourseRow({
         <div className="stream-row-head">
           <h2 className="stream-row-title">{title}</h2>
         </div>
-        <p className="px-5 text-sm text-[var(--muted)] sm:px-7">{emptyHint}</p>
+        <p className="px-7 text-sm text-[var(--muted)] sm:px-10 lg:px-12">{emptyHint}</p>
       </section>
     );
   }

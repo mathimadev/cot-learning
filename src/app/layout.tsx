@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Concert_One, MuseoModerno } from "next/font/google";
+import { Concert_One, Montserrat } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -12,12 +12,8 @@ const logo = Concert_One({
   weight: "400",
 });
 
-/**
- * Body / UI — Google Fonts MuseoModerno (Regular + Bold).
- * Exact “Moderna” (Latinotype) is commercial and not on Google Fonts;
- * MuseoModerno is the closest free Modern* family with the needed weights.
- */
-const body = MuseoModerno({
+/** Body / UI — Google Fonts Montserrat (Regular + Bold). */
+const body = Montserrat({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "700"],
