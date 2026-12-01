@@ -52,6 +52,8 @@ export type InteractiveSection = {
   title: string;
   /** Narration script for SpeechSynthesis / audio controls */
   narration: string;
+  /** Optional pre-recorded MP3; when set, player uses it instead of Web Speech. */
+  audioSrc?: string;
   /** Preferred visual; falls back to `illustration` SVG when omitted. */
   visual?: SectionVisual;
   /** Legacy SVG illustration (Aragón + older Andalucía sections). */
