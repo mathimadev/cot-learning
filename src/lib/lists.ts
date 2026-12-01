@@ -37,6 +37,7 @@ function demoToCatalog(courseId: string): CatalogCourse | null {
     status: c.status,
     instructor: c.instructor,
     lessonCount: c.modules.reduce((n, m) => n + m.lessons.length, 0),
+    comingSoon: Boolean(c.comingSoon),
   };
 }
 

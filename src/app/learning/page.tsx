@@ -57,7 +57,9 @@ async function LearningBody() {
   const completed: Card[] = [];
 
   for (const course of DEMO_COURSES) {
+    if (course.comingSoon) continue;
     const lessons = flattenLessons(course);
+    if (lessons.length === 0) continue;
     const prog = byCourse.get(course.id) ?? [];
     if (prog.length === 0) continue;
     const done = new Set(prog.filter((p) => p.completed).map((p) => p.lessonId));
@@ -135,10 +137,12 @@ async function LearningBody() {
               {inProgress.map((card, i) => (
                 <div key={card.slug} role="listitem" className="w-[8.75rem] shrink-0 sm:w-[10.5rem] lg:w-[11.5rem]">
                   <PosterCard
-                    course={card}
+                    course={{
+                      ...card,
+                      description: `${card.pct}% · continuar`,
+                    }}
                     index={i}
                     href={card.continueHref}
-                    subtitle={`${card.pct}% · continuar`}
                   />
                 </div>
               ))}

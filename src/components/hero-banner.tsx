@@ -6,11 +6,11 @@ export type HeroCourse = {
   title: string;
   description: string;
   category: string;
-  level: string;
-  durationMin: number;
+  durationMin?: number;
   instructor?: string;
   lessonCount?: number;
   playHref: string;
+  comingSoon?: boolean;
 };
 
 type Props = {
@@ -20,16 +20,22 @@ type Props = {
 export function HeroBanner({ course }: Props) {
   return (
     <section className="stream-hero" aria-label="Curso destacado">
-      <HeroBackdrop slug={course.slug} title={course.title} />
+      <HeroBackdrop
+        slug={course.slug}
+        title={course.title}
+        category={course.category}
+      />
       <div className="stream-hero-content">
+        <p className="stream-hero-kicker">{course.category}</p>
         <h1 className="stream-hero-title">{course.title}</h1>
         <div className="stream-hero-meta">
-          <span>{course.category}</span>
-          <span>{course.level.toLowerCase()}</span>
-          <span>{course.durationMin} min</span>
-          {course.lessonCount != null ? (
+          {course.durationMin != null ? (
+            <span>{course.durationMin} min</span>
+          ) : null}
+          {course.lessonCount != null && course.lessonCount > 0 ? (
             <span>{course.lessonCount} lecciones</span>
           ) : null}
+          {course.comingSoon ? <span>Próximamente</span> : null}
           {course.instructor ? <span>{course.instructor}</span> : null}
         </div>
         <p className="stream-hero-desc">{course.description}</p>

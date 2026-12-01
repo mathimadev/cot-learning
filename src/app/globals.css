@@ -164,11 +164,11 @@ select:focus-visible {
 
 .stream-hero-title {
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-size: clamp(2rem, 5.2vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.02;
-  max-width: 14ch;
+  line-height: 1.05;
+  max-width: 22ch;
   color: var(--ink);
   margin: 0;
 }
@@ -333,20 +333,104 @@ select:focus-visible {
 
 .poster-frame {
   aspect-ratio: 2 / 3;
+  width: 100%;
   border-radius: 0.35rem;
   overflow: hidden;
   background: var(--emphasis);
   box-shadow: var(--poster-shadow);
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   position: relative;
+  /* Fixed poster geometry — avoid layout shift on hover/load */
+  flex: none;
 }
 
 .poster-frame > svg,
 .poster-frame > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+/* Circular category-tinted gradient overlay (kept from streaming posters) */
+.poster-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in srgb, var(--poster-from, #465362) 18%, transparent) 0%,
+      color-mix(in srgb, var(--poster-to, #011936) 55%, transparent) 62%,
+      color-mix(in srgb, var(--poster-to, #011936) 78%, #000) 100%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 42%,
+      color-mix(in srgb, var(--poster-to, #011936) 72%, #000) 100%
+    );
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+
+.poster-hover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0.85rem 0.75rem 0.9rem;
+  background: linear-gradient(
+    180deg,
+    transparent 28%,
+    color-mix(in srgb, var(--poster-to, #011936) 88%, #000) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.poster-card:hover .poster-hover,
+.poster-card:focus-visible .poster-hover {
+  opacity: 1;
+}
+
+.poster-hover-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-hover-desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, #fff 82%, transparent);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-hover-soon {
+  margin-top: 0.45rem;
+  align-self: flex-start;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  border: 1px solid color-mix(in srgb, #fff 45%, transparent);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
 }
 
 .poster-meta {
@@ -368,6 +452,15 @@ select:focus-visible {
   margin-top: 0.2rem;
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.stream-hero-kicker {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 78%, transparent);
 }
 
 .site-header {
